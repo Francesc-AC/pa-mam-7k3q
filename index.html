@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="ca-valencia">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Per a tu</title>
+<meta name="claude:search" content="Una app personal de cartas diarias en valencià, amb un gat i un gos que es poden alimentar, fer jugar i fer dormir, un roser que creix i una habitació il·lustrada. Cada dia mostra una carta nova, una salutació segons l hora i un compte enrere.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Per a tu">
+<meta name="theme-color" content="#faf7f3">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icones/icona-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--fons:#faf7f3; --paper:#fff; --tinta:#161616; --suau:#6f6a66; --linia:#ebe5df; --rosa:#d9536f; --rosa-fosc:#a8304a; --rosa-clar:#fbe7ec; --nit:#eeeaf6}
+  *{box-sizing:border-box; margin:0; padding:0}
+  [hidden]{display:none !important}
+  body{font-family:Inter, -apple-system, system-ui, sans-serif; background:var(--fons); color:var(--tinta); -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent; overflow-x:hidden}
+  button, input{font:inherit; color:inherit}
+  main{max-width:460px; margin:0 auto; padding:calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 30px); display:flex; flex-direction:column; gap:16px}
+  #confeti{position:fixed; inset:0; width:100vw; height:100vh; z-index:60; pointer-events:none}
+  header{text-align:center}
+  .data{font-size:.8rem; font-weight:500; color:var(--suau)}
+  h1{font-size:clamp(1.65rem, 7.6vw, 2rem); font-weight:800; letter-spacing:-.02em; line-height:1.12; margin-top:4px; text-wrap:balance}
+  .xips{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:12px}
+  .xip{background:var(--paper); border:1px solid var(--linia); border-radius:999px; padding:6px 12px; font-size:.84rem}
+  .xip b{font-weight:700}
+  .comentari{font-size:.9rem; color:var(--suau); margin-top:8px}
+  .targeta{position:relative; background:var(--paper); border:1px solid var(--linia); border-radius:22px; padding:16px; box-shadow:0 6px 24px rgba(22,22,22,.05)}
+  .fade{animation:fade .7s ease both}
+  @keyframes fade{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+  h2{font-size:1.12rem; font-weight:800; margin-bottom:10px; text-align:center}
+  .bombolla{position:absolute; left:50%; top:12px; transform:translate(-50%,-4px); opacity:0; width:min(86%,320px); background:var(--tinta); color:#fff; border-radius:16px; padding:10px 14px; font-size:.95rem; font-weight:500; line-height:1.38; text-align:center; transition:opacity .35s, transform .35s; pointer-events:none; z-index:5; box-shadow:0 8px 22px rgba(22,22,22,.18)}
+  .bombolla::after{content:""; position:absolute; top:100%; left:var(--cua,50%); transform:translateX(-50%); border:8px solid transparent; border-top-color:var(--tinta); border-bottom:0}
+  .bombolla.sense-cua::after{display:none}
+  .bombolla.vis{opacity:1; transform:translate(-50%,0); pointer-events:auto}
+
+  /* bona nit */
+  .nit{background:var(--nit); border-color:#ddd6ec; text-align:center}
+  .nit .lluna{font-size:2rem}
+  .nit p{font-size:1.08rem; font-weight:600; line-height:1.45; margin-top:6px}
+
+  /* peluts */
+  .escena{padding:10px}
+  .escena svg{display:block; width:100%; height:auto; border-radius:16px}
+  .pelut{cursor:pointer; transform-box:fill-box; transform-origin:50% 100%}
+  .cua{transform-box:fill-box; transform-origin:0% 100%; animation:cua 4s ease-in-out infinite}
+  .cua-gos{transform-box:fill-box; transform-origin:100% 100%; animation:cuag 1.8s ease-in-out infinite}
+  @keyframes cua{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg)}}
+  @keyframes cuag{0%,100%{transform:rotate(0)}50%{transform:rotate(14deg)}}
+  .ulls{transform-box:fill-box; transform-origin:center; animation:parpella 6s infinite}
+  #gos .ulls{animation-delay:2.3s}
+  @keyframes parpella{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+  .cos{transform-box:fill-box; transform-origin:50% 100%; animation:respira 4s ease-in-out infinite}
+  .dorm .cos{animation-duration:4.6s}
+  @keyframes respira{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,1.025)}}
+  .cap{transform-box:fill-box; transform-origin:50% 95%}
+  .salta{animation:salta .65s ease 2}
+  @keyframes salta{0%,100%{transform:translateY(0) scale(1,1)}15%{transform:translateY(0) scale(1.05,.94)}45%{transform:translateY(-14px) scale(.97,1.04)}75%{transform:translateY(0) scale(1.04,.96)}}
+  .mim .cap{animation:mim 1.1s ease}
+  @keyframes mim{0%,100%{transform:rotate(0)}30%{transform:rotate(-7deg)}65%{transform:rotate(5deg)}}
+  .menja .cap{animation:menja 1.8s ease}
+  @keyframes menja{0%,100%{transform:translateY(0) rotate(0)}20%,80%{transform:translateY(7px) rotate(4deg)}50%{transform:translateY(5px) rotate(2deg)}}
+  .zz{font-weight:800; fill:#c9c3ef; animation:zz 3s ease-in-out infinite; opacity:0}
+  @keyframes zz{0%{opacity:0; transform:translate(0,0)}30%{opacity:1}100%{opacity:0; transform:translate(10px,-22px)}}
+  .pilota{animation:pilota 1.5s cubic-bezier(.3,.6,.5,1) both}
+  @keyframes pilota{0%{transform:translate(0,0)}22%{transform:translate(28px,-46px)}44%{transform:translate(56px,0)}66%{transform:translate(78px,-22px)}84%{transform:translate(96px,0)}100%{transform:translate(106px,-4px)}}
+  .cor{position:absolute; font-size:1.4rem; pointer-events:none; animation:cor 1.6s ease-out forwards}
+  @keyframes cor{from{opacity:1; transform:translate(-50%,0) scale(.8)}to{opacity:0; transform:translate(-50%,-70px) scale(1.2)}}
+  .felicitat{display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:.88rem; font-weight:600; color:var(--suau); margin-top:6px; padding:0 6px}
+  .cors{font-size:1.15rem; letter-spacing:2px}
+  .accions{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+  .accio{background:var(--paper); border:1px solid var(--linia); border-radius:18px; padding:12px 4px 10px; cursor:pointer; font-size:.8rem; font-weight:700; line-height:1.25}
+  .accio span{display:block; font-size:1.7rem; margin-bottom:4px}
+  .accio:disabled{opacity:.45; cursor:default}
+  .accio.fet{background:var(--rosa-clar); border-color:var(--rosa)}
+
+  /* botons i carta */
+  .boto{display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:14px; border-radius:16px; border:0; font-weight:700; font-size:1rem; cursor:pointer; text-decoration:none}
+  .boto.carta-b{background:var(--tinta); color:#fff}
+  .boto.wa{background:#25d366; color:#06331a; width:auto; padding:12px 20px; border-radius:999px; display:inline-flex}
+  .boto.cor-b{background:var(--tinta); color:#fff; width:auto; padding:12px 20px; border-radius:999px; display:inline-flex}
+  .carta .encap{font-weight:800; font-size:1.12rem; margin-bottom:8px}
+  .carta .text{font-size:1.1rem; line-height:1.6}
+  .carta .firma{text-align:right; font-weight:700; margin-top:12px}
+  .carta.especial{border:2px solid var(--rosa)}
+  .carta .foto{display:block; width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:14px; margin-bottom:14px}
+
+  /* rasca */
+  .rasca-t{position:relative; height:120px; border-radius:16px; overflow:hidden; background:var(--rosa-clar)}
+  .premi{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:14px 20px; font-weight:700; font-size:1.1rem; line-height:1.35}
+  .rasca-t canvas{position:absolute; inset:0; width:100%; height:100%; touch-action:none; transition:opacity .6s}
+  .rasca-t canvas.fet{opacity:0; pointer-events:none}
+
+  /* estat */
+  .opcions{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px}
+  .opcio{background:var(--fons); border:1px solid var(--linia); border-radius:16px; padding:10px 2px 8px; cursor:pointer; font-size:.74rem; font-weight:600}
+  .opcio span{display:block; font-size:1.8rem; margin-bottom:4px}
+  .opcio.triada{background:var(--rosa-clar); border-color:var(--rosa)}
+  .resposta{font-size:1.02rem; line-height:1.5; margin-top:12px; text-align:center}
+  .botons{display:flex; flex-direction:column; align-items:center; gap:10px; margin-top:12px}
+
+  /* roser */
+  .roser{text-align:center}
+  #planta svg{width:100%; max-width:280px; height:auto; display:block; margin:0 auto; overflow:visible}
+  .r{cursor:pointer}
+  .r, .r-nova{transform-box:fill-box; transform-origin:center}
+  .r-nova{animation:obri 1.6s ease .4s both}
+  .r:focus{outline:none} .r:focus-visible circle[fill="transparent"]{stroke:var(--rosa); stroke-width:1.5}
+  .r .oberta{display:none} .r.ob .oberta{display:inline} .r.ob .tancada{display:none}
+  .r.ob .oberta{animation:floreix .45s ease both; transform-box:fill-box; transform-origin:center}
+  @keyframes floreix{from{transform:scale(.55)}to{transform:scale(1)}}
+  .msg-rosa{margin:10px auto 4px; max-width:340px; background:var(--rosa-clar); color:var(--tinta); border-radius:16px; padding:12px 16px; font-size:1rem; line-height:1.45; font-weight:500}
+  .pensant{padding:34px 18px; font-size:1.05rem; line-height:1.5; color:var(--tinta)}
+  .pensant span{display:block; font-size:2.4rem; margin-bottom:8px}
+  @media (prefers-reduced-motion: reduce){.r.ob .oberta{animation:none}}
+  @keyframes obri{from{transform:scale(0); opacity:0}to{transform:scale(1); opacity:1}}
+  .peu-planta{font-size:.86rem; color:var(--suau); margin-top:4px}
+  .peu-planta b{color:var(--rosa); font-weight:700}
+
+  /* arxiu i peu */
+  .arxiu summary{list-style:none; cursor:pointer; text-align:center; font-size:.9rem; font-weight:600; color:var(--suau); padding:12px; border:1px solid var(--linia); border-radius:999px; background:var(--paper)}
+  .arxiu summary::-webkit-details-marker{display:none}
+  .arxiu[open] summary{margin-bottom:12px}
+  .arxiu ol{list-style:none; display:flex; flex-direction:column; gap:10px}
+  .arxiu li{background:var(--paper); border:1px solid var(--linia); border-radius:14px; padding:12px 14px}
+  .arxiu .d{font-size:.74rem; font-weight:700; color:var(--rosa)}
+  .arxiu .m{font-size:.98rem; line-height:1.5; margin-top:3px}
+  footer{text-align:center; font-size:.78rem; color:var(--suau); display:flex; flex-direction:column; gap:8px; align-items:center}
+  .enllac{background:none; border:0; color:var(--suau); text-decoration:underline; cursor:pointer; font-size:.8rem}
+  .avis{position:relative; background:var(--tinta); color:#fff; border-radius:16px; padding:12px 40px 12px 14px; font-size:.86rem; line-height:1.4}
+  .avis button{position:absolute; right:8px; top:6px; background:none; border:0; color:#fff; font-size:1.2rem; padding:4px 8px; cursor:pointer}
+
+  /* noms */
+  .velo{position:fixed; inset:0; background:rgba(22,22,22,.45); display:grid; place-items:center; z-index:40; padding:20px}
+  .dialeg{background:var(--paper); border-radius:24px; padding:22px; width:min(100%,380px); text-align:center}
+  .dialeg h2{font-size:1.3rem}
+  .dialeg p{color:var(--suau); margin:6px 0 16px; font-size:.92rem; line-height:1.45}
+  .dialeg label{display:block; text-align:left; font-size:.85rem; font-weight:700; margin:10px 0 6px}
+  .dialeg input{width:100%; border:1.5px solid var(--linia); border-radius:12px; padding:12px; font-size:1rem; outline:none}
+  .dialeg input:focus{border-color:var(--rosa)}
+  .dialeg .boto{margin-top:18px; background:var(--rosa); color:#fff}
+
+  /* sobre (quan els peluts estan amagats) */
+  .sobre-zona{display:flex; flex-direction:column; align-items:center; gap:12px}
+  .sobre{position:relative; width:250px; height:160px; border:1px solid var(--linia); border-radius:14px; background:var(--paper); cursor:pointer; box-shadow:0 10px 30px rgba(22,22,22,.08); overflow:hidden; transition:opacity .5s, transform .5s}
+  .sobre::before{content:""; position:absolute; left:0; right:0; top:0; height:60%; background:#f4efea; clip-path:polygon(0 0,100% 0,50% 100%)}
+  .sobre .segell{position:absolute; left:50%; top:60%; transform:translate(-50%,-50%); width:46px; height:46px; border-radius:50%; background:var(--rosa); color:#fff; display:grid; place-items:center; font-size:1.2rem}
+  .sobre.fora{opacity:0; transform:scale(.96)}
+  .pista{font-size:.9rem; color:var(--suau)}
+  .amagar{align-self:center; background:none; border:0; color:var(--suau); font-size:.86rem; font-weight:600; padding:4px 10px; cursor:pointer}
+  .pota{position:fixed; right:18px; bottom:calc(env(safe-area-inset-bottom) + 18px); z-index:30; width:56px; height:56px; border-radius:50%; border:0; background:var(--tinta); color:#fff; font-size:1.6rem; box-shadow:0 10px 24px rgba(22,22,22,.25); cursor:pointer}
+
+  /* ordre de la pàgina: sense peluts, el roser va dalt com sempre */
+  main > *{order:20}
+  #avis{order:0} header{order:1} #nit{order:2} #roser{order:3} #sobreZona{order:4} #carta{order:6} #rasca{order:7} #estat{order:8} #arxiu{order:10} footer{order:11}
+  body:not(.amb-peluts) #escena, body:not(.amb-peluts) #accions, body:not(.amb-peluts) #amagar, body:not(.amb-peluts) #cartaBoto,
+  body:not(.amb-peluts) #junts, body:not(.amb-peluts) #canviaNoms, body:not(.amb-peluts) .roser h2{display:none}
+  body:not(.amb-peluts) #planta svg{max-width:300px}
+  body:not(.amb-peluts) main{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
+  .amb-peluts #sobreZona, .amb-peluts .pota{display:none}
+  .amb-peluts #escena{order:3} .amb-peluts #accions{order:4} .amb-peluts #amagar{order:4} .amb-peluts #cartaBoto{order:5} .amb-peluts #roser{order:9}
+
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important} }
+</style>
+</head>
+<body>
+<canvas id="confeti" aria-hidden="true"></canvas>
+<main>
+  <div class="avis" id="avis" hidden>
+    <b>Per a tindre-la sempre a mà:</b> toca el botó de compartir de Safari (el quadrat amb la fletxa) i tria «Afegir a la pantalla d'inici» 📲
+    <button id="tancaAvis" aria-label="Tancar">×</button>
+  </div>
+
+  <header>
+    <p class="data" id="data"></p>
+    <h1 id="salutacio"></h1>
+    <div class="xips"><span class="xip" id="temps" hidden></span><span class="xip" id="junts"></span><span class="xip" id="compte" hidden></span></div>
+    <p class="comentari" id="comentari" hidden></p>
+  </header>
+
+  <section class="targeta nit fade" id="nit" hidden>
+    <div class="lluna">🌙</div>
+    <p id="nitText"></p>
+  </section>
+
+  <section class="targeta escena" id="escena" aria-label="Els peluts">
+    <div class="bombolla" id="bombollaP" role="status"></div>
+    <div id="dibuix"></div>
+    <div class="felicitat"><span id="felicitatText">Felicitat de hui</span><span class="cors" id="cors"></span></div>
+  </section>
+  <section class="accions" id="accions"></section>
+  <button class="amagar" id="amagar">🙈 Amagar els peluts</button>
+
+  <section class="sobre-zona" id="sobreZona">
+    <button class="sobre" id="sobre" aria-label="Obrir la carta de hui"><span class="segell">♥</span></button>
+    <p class="pista">Toca el sobre per a llegir la carta de hui 💌</p>
+  </section>
+
+  <button class="boto carta-b" id="cartaBoto"></button>
+  <article class="targeta carta fade" id="carta" hidden>
+    <img class="foto" id="foto" alt="" hidden>
+    <p class="encap" id="encap"></p>
+    <p class="text" id="text"></p>
+    <p class="firma" id="firma"></p>
+  </article>
+
+  <section class="targeta fade" id="rasca" hidden>
+    <h2>Hui tens premi 🎁</h2>
+    <div class="rasca-t"><div class="premi" id="premi"></div><canvas id="rascaCanvas" aria-label="Targeta per a rascar"></canvas></div>
+  </section>
+
+  <section class="targeta fade" id="estat" hidden>
+    <h2>I tu, com estàs hui? 💭</h2>
+    <div class="opcions" id="opcions"></div>
+    <p class="resposta" id="resposta" hidden></p>
+    <div class="botons">
+      <a class="boto wa" id="waEstat" target="_blank" rel="noopener" hidden>💬 Conta-li-ho a <span class="nomFirma"></span></a>
+      <a class="boto cor-b" id="waCor" target="_blank" rel="noopener" hidden>❤️ Envia-li un cor a <span class="nomFirma"></span></a>
+    </div>
+  </section>
+
+  <section class="targeta roser" id="roser" aria-label="El teu roser">
+    <div class="bombolla" id="bombolla" role="status"></div>
+    <h2>El teu roser 🌹</h2>
+    <div id="planta"></div>
+    <p class="msg-rosa" id="msgRosa" role="status" hidden></p>
+    <p class="peu-planta" id="peuPlanta"></p>
+  </section>
+
+  <details class="arxiu" id="arxiu" hidden><summary id="arxiuTitol"></summary><ol id="arxiuLlista"></ol></details>
+
+  <footer>
+    <button class="enllac" id="canviaNoms">✏️ Canviar els noms dels peluts</button>
+    <span id="peu"></span>
+  </footer>
+</main>
+
+<button class="pota" id="pota" aria-label="Mostrar els peluts" hidden>🐾</button>
+
+<div class="velo" id="velo" hidden>
+  <form class="dialeg" id="formNoms">
+    <h2>Com es diuen? 🐱🐶</h2>
+    <p>Esta gateta i esta gosseta són teues. Posa'ls el nom que vulgues!</p>
+    <label for="nomGat">La gateta</label>
+    <input id="nomGat" maxlength="16" autocomplete="off">
+    <label for="nomGos">La gosseta</label>
+    <input id="nomGos" maxlength="16" autocomplete="off">
+    <button class="boto" type="submit">Fet! 💕</button>
+  </form>
+</div>
+
+<script src="missatges.js"></script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, "0");
+  const DIA = 86400000;
+  const params = new URLSearchParams(location.search);
+  const calma = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const DIES = ["diumenge","dilluns","dimarts","dimecres","dijous","divendres","dissabte"];
+  const MESOS = ["gener","febrer","març","abril","maig","juny","juliol","agost","setembre","octubre","novembre","desembre"];
+  const parse = s => { const [y,m,d] = s.split("-").map(Number); return {y,m,d}; };
+  const utc = o => Date.UTC(o.y, o.m-1, o.d);
+  const deUtc = t => { const x = new Date(t); return {y:x.getUTCFullYear(), m:x.getUTCMonth()+1, d:x.getUTCDate()}; };
+  const iso = o => `${o.y}-${pad(o.m)}-${pad(o.d)}`;
+  const md = o => `${pad(o.m)}-${pad(o.d)}`;
+  const textData = o => { const m = MESOS[o.m-1], d = DIES[new Date(utc(o)).getUTCDay()]; return `${d[0].toUpperCase() + d.slice(1)}, ${o.d} ${/^[aeiou]/i.test(m) ? "d'" : "de "}${m}`; };
+  const primerDiumengeMaig = y => { for (let d = 1; d <= 7; d++) if (new Date(Date.UTC(y,4,d)).getUTCDay() === 0) return d; };
+  const esDiaMare = o => o.m === 5 && o.d === primerDiumengeMaig(o.y);
+  const tria = a => a[Math.floor(Math.random() * a.length)];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+  // prefix propi perquè no es barregen dades amb altres apps del mateix github.io
+  const guarda = (k,v) => { try { localStorage.setItem("pat2-" + k, v); } catch(e){} };
+  const llig = k => { try { return localStorage.getItem("pat2-" + k); } catch(e){ return null; } };
+  function aleatori(s){ return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  /* ================= DIA I HORA (per a provar: ?dia=2027-07-21&hora=22) ================= */
+  function avui(){ const q = params.get("dia"); if (q && /^\d{4}-\d{2}-\d{2}$/.test(q) && iso(deUtc(utc(parse(q)))) === q) return parse(q); const n = new Date(); return {y:n.getFullYear(), m:n.getMonth()+1, d:n.getDate()}; }
+  const horaQ = Number(params.get("hora"));
+  const hora = params.has("hora") && Number.isInteger(horaQ) && horaQ >= 0 && horaQ <= 23 ? horaQ : new Date().getHours();
+  const inici = parse(CONFIG.inici);
+  let hui = avui(); if (utc(hui) < utc(inici)) hui = inici;
+  const idx = Math.round((utc(hui) - utc(inici)) / DIA);
+  const clauHui = md(hui);
+  const esCumple = clauHui === CONFIG.cumple;
+  const esNadal = (hui.m === 12 && hui.d >= 15) || (hui.m === 1 && hui.d <= 6);
+  const esEstiu = hui.m >= 6 && hui.m <= 8;
+  const esPrimavera = hui.m >= 3 && hui.m <= 5;
+  const esNit = hora >= 20 || hora < 5;
+  const esMati = hora >= 5 && hora < 13;
+  const diaJoc = hora < 5 ? deUtc(utc(hui) - DIA) : hui;   // de 0 a 5 encara és la nit d'ahir per als peluts
+
+  /* ================= ESTAT DELS PELUTS ================= */
+  let E = { noms:{gat:CONFIG.gat, gos:CONFIG.gos}, triats:false, visibles:true, dies:{} };
+  try { const g = JSON.parse(llig("peluts") || "null"); if (g && typeof g === "object") E = Object.assign(E, g); } catch(e){}
+  if (!E.noms || typeof E.noms !== "object") E.noms = {gat:CONFIG.gat, gos:CONFIG.gos};
+  E.noms.gat = String(E.noms.gat || CONFIG.gat).slice(0, 16); E.noms.gos = String(E.noms.gos || CONFIG.gos).slice(0, 16);
+  if (!E.dies || typeof E.dies !== "object") E.dies = {};
+  const desa = () => guarda("peluts", JSON.stringify(E));
+  const clauJoc = iso(diaJoc);
+  // «dies junts» es compta a part, i només es guarden els últims dies (que l'app no cresca sense parar)
+  if (typeof E.junts !== "number") E.junts = Object.keys(E.dies).length;
+  if (!E.dies[clauJoc]) E.junts++;
+  const D = E.dies[clauJoc] = Object.assign({menjar:false, jocs:0, dormir:false, mims:0}, E.dies[clauJoc] || {});
+  Object.keys(E.dies).sort().slice(0, -10).forEach(k => { if (k !== clauJoc) delete E.dies[k]; });
+  desa();
+  const nom = t => t.replaceAll("{gat}", E.noms.gat).replaceAll("{gos}", E.noms.gos).replaceAll("{firma}", CONFIG.firma);
+
+  /* ================= CAPÇALERA ================= */
+  $("data").textContent = textData(hui);
+  // \u00a0: el nom i l'emoji mai queden separats en dues línies
+  let titol = esNit ? `Bona nit, ${CONFIG.nom}\u00a0🌙` : esMati ? `Bon dia, ${CONFIG.nom}\u00a0☀️` : `Bona vesprada, ${CONFIG.nom}\u00a0💛`;
+  if (esCumple) titol = `Per molts anys, ${CONFIG.nom}!\u00a0🎂`;
+  else if (clauHui === "12-25") titol = `Bon Nadal, ${CONFIG.nom}!\u00a0🎄`;
+  else if (esDiaMare(hui)) titol = `Feliç dia, ${CONFIG.nom}!\u00a0💐`;
+  $("salutacio").textContent = titol;
+  const pintaJunts = () => { const n = Math.max(1, E.junts); $("junts").textContent = `🐾 ${n} ${n === 1 ? "dia" : "dies"} junts`; };
+  pintaJunts();
+  $("peu").textContent = `Fet amb ❤️ per ${CONFIG.firma}`;
+  document.querySelectorAll(".nomFirma").forEach(e => e.textContent = CONFIG.firma);
+
+  (function(){
+    const c = [];
+    for (const y of [hui.y, hui.y+1]){
+      const [cm, cd] = CONFIG.cumple.split("-").map(Number);
+      c.push({t:Date.UTC(y,cm-1,cd), nom:"el teu cumple 🎂", per:"per al teu cumple 🎂"});
+      c.push({t:Date.UTC(y,11,25), nom:"Nadal 🎄", per:"per a Nadal 🎄"});
+      c.push({t:Date.UTC(y,4,primerDiumengeMaig(y)), nom:"el Dia de la Mare 💐", per:"per al Dia de la Mare 💐"});
+      c.push({t:Date.UTC(y,5,21), nom:"l'estiu ☀️", per:"per a l'estiu ☀️"});
+    }
+    const f = c.filter(x => x.t > utc(hui)).sort((a,b) => a.t - b.t)[0]; if (!f) return;
+    const n = Math.round((f.t - utc(hui)) / DIA);
+    $("compte").innerHTML = n === 1 ? `Demà és <b>${f.nom}</b>` : `Falten <b>${n} dies</b> ${f.per}`;
+    $("compte").hidden = false;
+  })();
+
+  /* ================= EL TEMPS ================= */
+  function pintaTemps(d){
+    const c = d.codi, nit = !d.esDia;
+    const ico = c === 0 ? (nit ? "🌙" : "☀️") : c <= 2 ? (nit ? "☁️" : "🌤️") : c === 3 ? "☁️" : c <= 48 ? "🌫️" : c <= 67 ? "🌧️" : c <= 77 ? "❄️" : c <= 82 ? "🌦️" : c <= 86 ? "❄️" : "⛈️";
+    const plou = (c >= 51 && c <= 67) || (c >= 80 && c <= 82);
+    let com;
+    if (c >= 95) com = "Hi ha tormenta, millor a casa tranquil·la ⛈️🏠";
+    else if (plou) com = "Plou, mama! Agafa el paraigua ☔💕";
+    else if (d.max >= 32) com = "Fa molta calor, beu aigua i busca l'ombreta 🥵💧";
+    else if (d.min <= 5) com = "Fa fred, abriga't bé que no vull que et constipes 🧣💕";
+    else if (c === 45 || c === 48) com = "Hi ha boira, si conduïxes vés amb compte 🌫️🚗";
+    else if (c <= 1) com = nit ? "Nit tranquil·la per a descansar 🌙✨" : "Fa un dia preciós, que el gaudisques ☀️💛";
+    else com = "Està núvol, però tu ja alegres el dia 🌤️💕";
+    $("temps").innerHTML = `${ico} <b>${Math.round(d.temp)}°</b> a ${CONFIG.ciutat.nom}`; $("temps").hidden = false;
+    $("comentari").textContent = com; $("comentari").hidden = false;
+  }
+  (async function(){
+    try {
+      const g = JSON.parse(llig("temps") || "null");
+      if (g && Date.now() - g.quan < 30*60000 && !params.has("dia")) return pintaTemps(g);
+      const {lat, lon} = CONFIG.ciutat, ctl = new AbortController(); setTimeout(() => ctl.abort(), 6000);
+      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`, {signal: ctl.signal});
+      const j = await r.json();
+      const d = {temp:j.current.temperature_2m, codi:j.current.weather_code, esDia:j.current.is_day === 1, max:j.daily.temperature_2m_max[0], min:j.daily.temperature_2m_min[0], quan:Date.now()};
+      guarda("temps", JSON.stringify(d)); pintaTemps(d);
+    } catch(e){ const g = JSON.parse(llig("temps") || "null"); if (g) pintaTemps(g); }
+  })();
+
+  /* ================= BONA NIT (a partir de les 21) ================= */
+  if ((hora >= 21 || hora < 5) && BONES_NITS.length){ $("nitText").textContent = nom(BONES_NITS[idx % BONES_NITS.length]); $("nit").hidden = false; }
+
+  /* ================= ELS PELUTS: DIBUIX ================= */
+  // Tot es dibuixa en SVG. Cada pelut té l'origen (0,0) als peus.
+  const esDeDia = hora >= 8 && hora < 20;
+  const CEL = esNit ? ["#1c2547","#34406d"] : hora < 9 ? ["#f6c9a4","#fbe6cf"] : hora >= 18 ? ["#f0ae8c","#f8d5bd"] : ["#9fd0ee","#dbeffa"];
+  const G = { pell:"#8c7c69", ratlla:"#4b4037", blanc:"#fbf8f2", rosa:"#ec9fb0", ull:"#9cb851" };
+
+  function defs(){
+    return `<defs>
+      <linearGradient id="gCel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${CEL[0]}"/><stop offset="1" stop-color="${CEL[1]}"/></linearGradient>
+      <linearGradient id="gParet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8f3ed"/><stop offset="1" stop-color="#efe6dc"/></linearGradient>
+      <linearGradient id="gTerra" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4d3c0"/><stop offset="1" stop-color="#d8c3ad"/></linearGradient>
+      <radialGradient id="gGat" cx=".42" cy=".3" r=".85"><stop offset="0" stop-color="#a0907c"/><stop offset="1" stop-color="#776755"/></radialGradient>
+      <radialGradient id="gBlanc" cx=".4" cy=".32" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".65" stop-color="#faf6f0"/><stop offset="1" stop-color="#ece4d8"/></radialGradient>
+      <radialGradient id="gCrema" cx=".45" cy=".35" r=".8"><stop offset="0" stop-color="#fbf3e7"/><stop offset="1" stop-color="#eadbc4"/></radialGradient>
+      <radialGradient id="gOmbra"><stop offset="0" stop-color="#5a4130" stop-opacity=".22"/><stop offset="1" stop-color="#5a4130" stop-opacity="0"/></radialGradient>
+      <clipPath id="clipCos"><path d="${COS_GAT}"/></clipPath>
+    </defs>`;
+  }
+
+  /* ---------- accessoris ---------- */
+  function barret(x, top, rot){
+    return `<g transform="translate(${x} ${top}) rotate(${rot || 0})"><path d="M-11 0 L0 -26 L11 0 Z" fill="#d9536f"/><path d="M-11 0 L0 -26 L11 0" fill="none" stroke="#a8304a" stroke-width="1"/>
+      <path d="M-6.5 -10 L6.5 -10 M-3.5 -18 L3.5 -18" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cy="-27" r="4" fill="#f4c64a"/><ellipse cy="0" rx="12" ry="2.6" fill="#a8304a"/></g>`;
+  }
+  function ulleres(y, amp){
+    const w = amp, h = 8.5;
+    return `<g><rect x="${-w-2}" y="${y-h/2}" width="${w}" height="${h}" rx="3.5" fill="#161616"/><rect x="2" y="${y-h/2}" width="${w}" height="${h}" rx="3.5" fill="#161616"/>
+      <path d="M-2.5 ${y-1} h5" stroke="#161616" stroke-width="2"/><path d="M${-w+1} ${y-1.5} l3 -1.5 M5 ${y-1.5} l3 -1.5" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".6"/></g>`;
+  }
+  function flor(x, y){
+    let p = ""; for (let i = 0; i < 5; i++){ const a = i * 72 * Math.PI / 180; p += `<circle cx="${(x + Math.cos(a)*3.6).toFixed(1)}" cy="${(y + Math.sin(a)*3.6).toFixed(1)}" r="3.2" fill="#f2a6b8"/>`; }
+    return p + `<circle cx="${x}" cy="${y}" r="2.2" fill="#f4c64a"/>`;
+  }
+
+  /* ---------- el gatet (atigrat, orella dreta doblegada, ulls verds mig tancats) ---------- */
+  const COS_GAT = "M-21 0 C-31 -4 -33 -24 -27 -38 C-23 -49 -16 -57 -11 -61 L11 -61 C16 -57 23 -49 27 -38 C33 -24 31 -4 21 0 Z";
+  function capGat(dorm){
+    const ulls = dorm
+      ? `<path d="M-15 -77 Q-9 -73 -3 -77 M3 -77 Q9 -73 15 -77" stroke="${G.ratlla}" stroke-width="1.9" fill="none" stroke-linecap="round"/>`
+      : `<g class="ulls">
+          <path d="M-15.6 -78 Q-9 -80 -2.4 -78 Q-9 -71.6 -15.6 -78 Z M2.4 -78 Q9 -80 15.6 -78 Q9 -71.6 2.4 -78 Z" fill="${G.ull}"/>
+          <ellipse cx="-9" cy="-76.3" rx="1.5" ry="2.5" fill="#1b1b1b"/><ellipse cx="9" cy="-76.3" rx="1.5" ry="2.5" fill="#1b1b1b"/>
+          <path d="M-16.2 -77.8 Q-9 -80.4 -1.8 -77.8 M1.8 -77.8 Q9 -80.4 16.2 -77.8" stroke="${G.ratlla}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <circle cx="-7.3" cy="-76.6" r=".9" fill="#fff"/><circle cx="10.7" cy="-76.6" r=".9" fill="#fff"/></g>`;
+    return `
+      <path d="M-21 -84 L-24 -109 Q-23 -112 -20 -110 L-7 -97 Z" fill="${G.pell}"/><path d="M-19 -89 L-21 -104 L-11 -96 Z" fill="${G.rosa}" opacity=".85"/>
+      <path d="M7 -97 L19 -109 L24 -86 Z" fill="${G.pell}"/><path d="M11 -96 L18 -104 L20 -91 Z" fill="${G.rosa}" opacity=".85"/>
+      <path d="M16.5 -106 Q25 -108 30 -98 Q27 -95 21.5 -96 Z" fill="#6c5c4b"/><path d="M16.5 -106 L21.5 -96" stroke="${G.ratlla}" stroke-width="1" opacity=".6"/>
+      <path d="M-24 -76 C-26 -93 -14 -101 0 -101 C14 -101 26 -93 24 -76 C24 -63 14 -56 0 -56 C-14 -56 -24 -63 -24 -76 Z" fill="url(#gGat)"/>
+      <path d="M-23 -72 l-6 3 l6 1 l-5 5 l7 -1 Z M23 -72 l6 3 l-6 1 l5 5 l-7 -1 Z" fill="${G.pell}"/>
+      <path d="M-2 -100 Q0 -101 2 -100 L4 -84 Q13 -68 0 -57 Q-13 -68 -4 -84 Z" fill="${G.blanc}"/>
+      <ellipse cx="0" cy="-64" rx="12" ry="7.5" fill="${G.blanc}"/>
+      <path d="M-7 -98 l1.6 6 M-12.5 -95 l2.6 5.5 M7 -98 l-1.6 6 M12.5 -95 l-2.6 5.5 M-24 -72 l6 1 M-23 -66.5 l5.5 -.5 M24 -72 l-6 1 M23 -66.5 l-5.5 -.5" stroke="${G.ratlla}" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>
+      <ellipse cx="-14.5" cy="-67" rx="4" ry="2.4" fill="${G.rosa}" opacity=".35"/><ellipse cx="14.5" cy="-67" rx="4" ry="2.4" fill="${G.rosa}" opacity=".35"/>
+      ${ulls}
+      <path d="M-3.8 -68.5 Q0 -70 3.8 -68.5 Q1.6 -64.6 0 -64.2 Q-1.6 -64.6 -3.8 -68.5 Z" fill="${G.rosa}"/><circle cx="-1.6" cy="-67.7" r=".95" fill="#5b4739"/>
+      <path d="M0 -64.2 v1.6 M0 -62.6 q-2.6 2.6 -5.4 .8 M0 -62.6 q2.6 2.6 5.4 .8" stroke="${G.ratlla}" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <path d="M-8 -64 L-28 -67 M-8 -62 L-27 -58 M8 -64 L28 -67 M8 -62 L27 -58" stroke="#c9c1b6" stroke-width=".9" stroke-linecap="round"/>`;
+  }
+  function gat(dorm){
+    if (dorm) return `<g class="dorm">
+      <ellipse cx="0" cy="2" rx="44" ry="7" fill="url(#gOmbra)"/>
+      <path d="M30 -6 C44 -4 42 8 24 6 C10 5 -10 6 -26 3" stroke="${G.pell}" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <g class="cos"><ellipse cx="2" cy="-15" rx="34" ry="17" fill="url(#gGat)"/>
+        <path d="M-4 -30 q4 8 2 15 M8 -31 q4 8 2 15 M20 -28 q3 7 1 13" stroke="${G.ratlla}" stroke-width="2.8" fill="none" stroke-linecap="round" opacity=".85"/></g>
+      <ellipse cx="-20" cy="-2" rx="9" ry="4.5" fill="${G.blanc}"/>
+      <g transform="translate(-18 50) scale(.92)">${capGat(true)}</g>
+    </g>`;
+    let acc = "";
+    if (esCumple) acc += barret(-8, -99, -12);
+    else if (esNadal) acc += `<path d="M-19 -60 Q0 -52 19 -60 L19 -53 Q0 -45 -19 -53 Z" fill="#c8303a"/><path d="M8 -54 l3 17 l7 -1 l-3 -17 Z" fill="#c8303a"/><path d="M11 -40 l7 -1 M10.5 -43 l7 -1" stroke="#fff" stroke-width="1.2" opacity=".7"/>`;
+    if (esEstiu && esDeDia) acc += ulleres(-78, 14);
+    if (esPrimavera && !esCumple) acc += flor(-19, -100);
+    return `<g>
+      <ellipse cx="0" cy="1" rx="34" ry="6" fill="url(#gOmbra)"/>
+      <g class="cua"><path d="M20 -8 C42 -12 46 -40 34 -58 C31 -63 26 -62 27 -56" stroke="${G.pell}" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <path d="M20 -8 C42 -12 46 -40 34 -58 C31 -63 26 -62 27 -56" stroke="${G.ratlla}" stroke-width="9" fill="none" stroke-dasharray="3.5 7" opacity=".85"/></g>
+      <g class="cos">
+        <path d="${COS_GAT}" fill="url(#gGat)"/>
+        <g clip-path="url(#clipCos)" stroke="${G.ratlla}" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".85">
+          <path d="M-32 -42 q9 3 12 12 M-34 -28 q9 2 12 11 M-33 -14 q8 2 11 9 M32 -42 q-9 3 -12 12 M34 -28 q-9 2 -12 11 M33 -14 q-8 2 -11 9"/></g>
+        <path d="M-10 -60 C-16 -44 -14 -20 -11 -2 L11 -2 C14 -20 16 -44 10 -60 Z" fill="${G.blanc}"/>
+        <path d="M-10.5 -30 V-3 M10.5 -30 V-3 M0 -26 V-3" stroke="#e6ddd0" stroke-width="1.2"/>
+        <ellipse cx="-5.5" cy="-2" rx="6.5" ry="4.2" fill="${G.blanc}" stroke="#e6ddd0" stroke-width="1"/><ellipse cx="5.5" cy="-2" rx="6.5" ry="4.2" fill="${G.blanc}" stroke="#e6ddd0" stroke-width="1"/>
+        <ellipse cx="-22" cy="-2" rx="7" ry="3.6" fill="${G.blanc}"/><ellipse cx="22" cy="-2" rx="7" ry="3.6" fill="${G.blanc}"/>
+      </g>
+      <g class="cap">${capGat(false)}${acc}</g>
+    </g>`;
+  }
+
+  /* ---------- el gosset (bitxó frisé blanc fet de boletes) ---------- */
+  function borrissol(cx, cy, rx, ry, n, br, fill, llavor){
+    const r = aleatori(llavor);
+    let vora = "", ple = `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}"/>`;
+    for (let i = 0; i < n; i++){
+      const a = i * 2 * Math.PI / n + r() * .3, b = br * (.85 + r() * .3);
+      const x = (cx + Math.cos(a) * rx * .92).toFixed(1), y = (cy + Math.sin(a) * ry * .92).toFixed(1);
+      vora += `<circle cx="${x}" cy="${y}" r="${(b + 1.4).toFixed(1)}" fill="#e6ddd0"/>`;
+      ple += `<circle cx="${x}" cy="${y}" r="${b.toFixed(1)}" fill="${fill}"/>`;
+    }
+    return vora + ple;
+  }
+  function mariner(){
+    return `<g transform="translate(1 -106) rotate(-7)">
+      <path d="M-15 1 Q-15 -16 0 -17 Q15 -16 15 1 Z" fill="#fff" stroke="#d6cec2" stroke-width="1"/>
+      <path d="M-7 -14 Q-6 -6 -6 0 M7 -14 Q6 -6 6 0" stroke="#e7e0d5" stroke-width="1" fill="none"/>
+      <path d="M-20 3 Q-21 -5 -15 -3 Q0 1 15 -3 Q21 -5 20 3 Q0 9 -20 3 Z" fill="#fff" stroke="#d6cec2" stroke-width="1"/>
+      <path d="M-18.5 1.5 Q0 7 18.5 1.5" stroke="#1f3a6b" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>`;
+  }
+  function bufandaGos(){
+    return `<path d="M-22 -62 Q0 -53 22 -62 L22 -54 Q0 -45 -22 -54 Z" fill="#c8303a"/><path d="M9 -55 l3 18 l7 -1 l-3 -18 Z" fill="#c8303a"/><path d="M12 -40 l7 -1 M11.5 -43 l7 -1" stroke="#fff" stroke-width="1.2" opacity=".7"/>`;
+  }
+  function llacet(x, y){
+    return `<g transform="translate(${x} ${y})"><path d="M0 0 L-10 -6 Q-12 0 -10 6 Z M0 0 L10 -6 Q12 0 10 6 Z" fill="#d9536f"/><circle r="3" fill="#a8304a"/></g>`;
+  }
+  function capGos(dorm, ambCarta){
+    const ulls = dorm
+      ? `<path d="M-14 -81 q4.5 3.6 9 0 M5 -81 q4.5 3.6 9 0" stroke="#2c2424" stroke-width="2" fill="none" stroke-linecap="round"/>`
+      : `<g class="ulls"><circle cx="-9.5" cy="-82" r="4.6" fill="#1b1616"/><circle cx="9.5" cy="-82" r="4.6" fill="#1b1616"/>
+          <circle cx="-8" cy="-83.6" r="1.5" fill="#fff"/><circle cx="11" cy="-83.6" r="1.5" fill="#fff"/><circle cx="-10.6" cy="-80.6" r=".7" fill="#fff" opacity=".7"/><circle cx="8.4" cy="-80.6" r=".7" fill="#fff" opacity=".7"/></g>`;
+    const boca = ambCarta
+      ? `<g transform="translate(3 -64) rotate(-8)"><rect x="-13" y="-7" width="26" height="17" rx="2" fill="#fff" stroke="#161616" stroke-width="1.3"/><path d="M-13 -7 L0 3.5 L13 -7" stroke="#161616" stroke-width="1.3" fill="none"/><circle cx="0" cy="3" r="2.8" fill="#d9536f"/></g>`
+      : dorm ? `<path d="M-3 -68 q3 2 6 0" stroke="#3a3030" stroke-width="1.3" fill="none" stroke-linecap="round"/>`
+      : `<path d="M0 -70.5 v2.4 M0 -68.1 q-3.6 3.2 -7 .4 M0 -68.1 q3.6 3.2 7 .4" stroke="#3a3030" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M-3 -66.6 Q0 -58.5 3 -66.6 Z" fill="#e8899b"/>`;
+    return `
+      ${borrissol(-25, -70, 9, 17, 7, 6, "url(#gCrema)", 11)}${borrissol(25, -70, 9, 17, 7, 6, "url(#gCrema)", 12)}
+      ${borrissol(0, -82, 23, 21, 12, 9, "url(#gBlanc)", 13)}
+      ${borrissol(0, -104, 11, 8, 8, 5.5, "url(#gBlanc)", 14)}
+      <ellipse cx="0" cy="-70" rx="10.5" ry="7.5" fill="#f1e3cc"/>
+      ${ulls}
+      <ellipse cx="0" cy="-73.5" rx="5.4" ry="4.1" fill="#1d1717"/><ellipse cx="-1.6" cy="-74.8" rx="1.6" ry=".95" fill="#7a6d6d"/>
+      ${boca}`;
+  }
+  function gos(dorm, ambCarta){
+    if (dorm) return `<g class="dorm">
+      <ellipse cx="0" cy="2" rx="46" ry="7" fill="url(#gOmbra)"/>
+      <g class="cos">${borrissol(-4, -15, 32, 14, 14, 8, "url(#gBlanc)", 21)}</g>
+      ${borrissol(-36, -16, 7, 6, 6, 4.5, "url(#gBlanc)", 22)}
+      <g transform="translate(18 52) scale(.9)">${capGos(true, false)}${mariner()}</g>
+      ${borrissol(26, -4, 9, 4, 6, 3.5, "url(#gBlanc)", 23)}
+    </g>`;
+    // Nera porta sempre el seu gorro de mariner; en Nadal, a més, bufanda
+    let acc = mariner();
+    if (esPrimavera) acc += flor(-21, -99);
+    if (esEstiu && esDeDia) acc += ulleres(-82, 15);
+    return `<g>
+      <ellipse cx="0" cy="1" rx="36" ry="6" fill="url(#gOmbra)"/>
+      <g class="cua-gos">${borrissol(-27, -40, 8, 9, 7, 5.5, "url(#gBlanc)", 1)}</g>
+      <g class="cos">
+        ${borrissol(-16, -12, 11, 11, 6, 7, "url(#gBlanc)", 2)}${borrissol(16, -12, 11, 11, 6, 7, "url(#gBlanc)", 3)}
+        ${borrissol(0, -33, 19, 24, 10, 9.5, "url(#gBlanc)", 4)}
+        <path d="M-8 -26 V-4 M8 -26 V-4" stroke="#ebe2d6" stroke-width="1.4" stroke-linecap="round"/>
+        ${borrissol(-8.5, -3, 7.5, 4, 4, 4.2, "url(#gBlanc)", 7)}${borrissol(8.5, -3, 7.5, 4, 4, 4.2, "url(#gBlanc)", 8)}
+      </g>
+      <g class="cap">${esNadal ? bufandaGos() : ""}${capGos(false, ambCarta)}${acc}</g>
+    </g>`;
+  }
+
+  /* ---------- l'habitació ---------- */
+  function habitacio(dorm){
+    const nitFosca = esNit;
+    let s = `<rect width="340" height="192" fill="url(#gParet)"/><rect y="192" width="340" height="68" fill="url(#gTerra)"/>
+      <path d="M0 212 H340 M0 236 H340" stroke="#cdb59c" stroke-width="1" opacity=".45"/><path d="M70 192 V212 M190 212 V236 M120 236 V260 M280 192 V212 M300 236 V260" stroke="#cdb59c" stroke-width="1" opacity=".45"/>
+      <rect y="186" width="340" height="7" fill="#fffaf4"/><path d="M0 193 H340" stroke="#dccbb8"/>`;
+    // finestra amb cortines
+    let astre;
+    if (esNit) astre = `<circle cx="96" cy="50" r="10" fill="#f6efd6"/><circle cx="101" cy="46" r="9" fill="${CEL[0]}"/>` +
+      [[44,42],[60,74],[86,92],[108,80],[52,98]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="#fff" opacity=".9"/>`).join("");
+    else astre = `<circle cx="96" cy="${hora < 9 || hora >= 18 ? 92 : 52}" r="12" fill="#f8cf55"/>` +
+      `<g fill="#fff" opacity=".9"><ellipse cx="54" cy="64" rx="13" ry="5"/><ellipse cx="62" cy="60" rx="8" ry="5"/></g>`;
+    s += `<rect x="30" y="26" width="96" height="92" rx="5" fill="url(#gCel)"/>${astre}
+      <path d="M30 104 Q50 96 70 102 T126 100 V118 H30 Z" fill="${esNit ? "#2a3558" : "#bcd9a8"}" opacity=".8"/>
+      <rect x="30" y="26" width="96" height="92" rx="5" fill="none" stroke="#161616" stroke-width="3.5"/><path d="M78 26 V118 M30 72 H126" stroke="#161616" stroke-width="2.5"/>
+      <rect x="24" y="117" width="108" height="6" rx="2" fill="#fffaf4" stroke="#e5d8c8"/>
+      <rect x="20" y="18" width="116" height="4" rx="2" fill="#161616"/>
+      <path d="M22 22 H42 Q40 70 46 112 Q34 116 22 112 Z" fill="#f6d5dd"/><path d="M134 22 H114 Q116 70 110 112 Q122 116 134 112 Z" fill="#f6d5dd"/>
+      <path d="M30 24 Q31 68 36 110 M126 24 Q125 68 120 110" stroke="#ebbcc7" stroke-width="1.2" fill="none"/>`;
+    // moble, tele (9-1-1 ❤️) i la rosa
+    const tele = esNit && !dorm ? "#4f6bb0" : "#25304a";
+    s += `<rect x="212" y="150" width="104" height="38" rx="4" fill="#161616"/><path d="M264 154 V184" stroke="#2c2c2c" stroke-width="1.5"/><circle cx="256" cy="169" r="1.6" fill="#555"/><circle cx="272" cy="169" r="1.6" fill="#555"/>
+      <rect x="218" y="188" width="6" height="5" fill="#161616"/><rect x="304" y="188" width="6" height="5" fill="#161616"/>
+      <rect x="222" y="96" width="78" height="48" rx="4" fill="#161616"/><rect x="226" y="100" width="70" height="40" rx="2" fill="${tele}"/>
+      <path d="M228 102 L246 102 L228 120 Z" fill="#fff" opacity=".07"/><rect x="254" y="144" width="14" height="6" fill="#161616"/>
+      <g transform="translate(305 150)"><path d="M-7 -13 H7 L5 0 H-5 Z" fill="#d9536f"/>
+        <path d="M0 -13 Q-1 -24 0 -32" stroke="#3d6b47" stroke-width="1.8" fill="none"/><ellipse cx="-4" cy="-22" rx="4" ry="2" fill="#3d6b47" transform="rotate(-30 -4 -22)"/>
+        <circle cy="-35" r="5.5" fill="#d9536f"/><path d="M0 -35 m-1.6 0 a1.6 1.6 0 1 1 3.2 0 a2.8 2.8 0 1 1 -5.6 0" stroke="#a8304a" stroke-width="1" fill="none"/></g>`;
+    // quadre amb cor
+    s += `<rect x="160" y="44" width="34" height="42" rx="3" fill="#fff" stroke="#161616" stroke-width="2.5"/><path d="M177 74 C166 66 168 56 174 57 Q177 58 177 61 Q177 58 180 57 C186 56 188 66 177 74 Z" fill="#d9536f"/>`;
+    // dates especials
+    if (esNadal) s += `<g transform="translate(176 192)"><rect x="-4" y="-10" width="8" height="10" fill="#7a5a3c"/>
+        <path d="M0 -70 L18 -34 H10 L22 -10 H-22 L-10 -34 H-18 Z" fill="#3d6b47"/>
+        <circle cx="-7" cy="-26" r="2.6" fill="#d9536f"/><circle cx="8" cy="-18" r="2.6" fill="#f4c64a"/><circle cx="4" cy="-44" r="2.4" fill="#d9536f"/><circle cx="-11" cy="-14" r="2.4" fill="#fff"/><circle cx="-3" cy="-52" r="2" fill="#f4c64a"/>
+        <path d="M0 -79 l2.4 5 5.4 .6 -4 3.6 1.2 5.4 -5 -2.8 -5 2.8 1.2 -5.4 -4 -3.6 5.4 -.6 Z" fill="#f4c64a"/></g>`;
+    if (esCumple){
+      const cols = ["#d9536f","#f4c64a","#161616","#9fd0ee"]; let b = `<path d="M0 8 Q170 34 340 8" stroke="#6f6a66" stroke-width="1.2" fill="none"/>`;
+      for (let i = 0; i < 13; i++){ const x = 12 + i * 26, y = 8 + 13 * (1 - ((x - 170) / 170) ** 2); b += `<path d="M${x-8} ${y.toFixed(1)} L${x+8} ${y.toFixed(1)} L${x} ${(y+14).toFixed(1)} Z" fill="${cols[i % 4]}"/>`; }
+      s += b;
+    }
+    // catifa
+    s += `<ellipse cx="172" cy="232" rx="142" ry="21" fill="#f1d3da"/><ellipse cx="172" cy="232" rx="130" ry="16" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 5" opacity=".8"/>`;
+    return s;
+  }
+  function llitet(x, y){
+    return `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="-2" rx="52" ry="14" fill="#a8304a"/><ellipse cx="0" cy="-6" rx="50" ry="13" fill="#d9536f"/><ellipse cx="0" cy="-5" rx="40" ry="8.5" fill="#f6c9d3"/></g>`;
+  }
+
+  const clauObert = "obert-" + iso(hui);
+  let jugant = false;
+  function dibuixa(){
+    const dorm = D.dormir, ambCarta = !llig(clauObert) && !dorm;
+    const boles = D.menjar && !dorm ? `<g transform="translate(150 242)"><ellipse rx="15" ry="5" fill="#d9536f"/><ellipse cy="-2.4" rx="11" ry="2.8" fill="#8a5a2b"/></g><g transform="translate(196 244)"><ellipse rx="15" ry="5" fill="#161616"/><ellipse cy="-2.4" rx="11" ry="2.8" fill="#8a5a2b"/></g>` : "";
+    const zz = dorm ? `<text class="zz" x="86" y="180" font-size="15">z</text><text class="zz" x="96" y="166" font-size="11" style="animation-delay:1.2s">z</text><text class="zz" x="262" y="180" font-size="15" style="animation-delay:.6s">z</text><text class="zz" x="272" y="166" font-size="11" style="animation-delay:1.8s">z</text>` : "";
+    const cartaTerra = !llig(clauObert) && dorm ? `<g transform="translate(206 246) rotate(-10)"><rect x="-11" y="-7" width="22" height="14" rx="2" fill="#fff" stroke="#161616" stroke-width="1.2"/><path d="M-11 -7 L0 2 L11 -7" stroke="#161616" stroke-width="1.2" fill="none"/><circle cy="1.5" r="2.4" fill="#d9536f"/></g>` : "";
+    $("dibuix").innerHTML = `<svg viewBox="0 0 340 260" role="img" aria-label="${esc(E.noms.gat)} i ${esc(E.noms.gos)} a casa">
+      ${defs()}${habitacio(dorm)}
+      ${dorm ? llitet(108, 240) + llitet(246, 242) : ""}
+      ${boles}
+      <g transform="translate(108 236)"><g class="pelut" id="gat">${gat(dorm)}</g></g>
+      <g transform="translate(246 238)"><g class="pelut" id="gos">${gos(dorm, ambCarta)}</g></g>
+      ${cartaTerra}
+      ${jugant ? `<g transform="translate(128 240)"><g class="pilota"><circle r="7" fill="#cfe24f"/><path d="M-6 -3 Q0 1 6 -3 M-6 3 Q0 -1 6 3" stroke="#fff" stroke-width="1.2" fill="none"/></g></g>` : ""}
+      ${zz}
+      ${dorm ? `<rect width="340" height="260" fill="#1b1d45" opacity=".26" pointer-events="none"/>` : ""}
+    </svg>`;
+    $("gat").addEventListener("click", () => mimar("gat"));
+    $("gos").addEventListener("click", () => mimar("gos"));
+    pintaCors();
+  }
+  function anima(id, classe, ms){
+    const el = $(id); if (!el || calma) return;
+    el.classList.remove(classe); void el.getBBox(); el.classList.add(classe);
+    setTimeout(() => el.classList.remove(classe), ms);
+  }
+  const felicitat = () => Math.min(15, (D.menjar ? 4 : 0) + Math.min(6, D.jocs * 2) + (D.dormir ? 2 : 0) + Math.min(3, D.mims));
+  function pintaCors(){
+    const n = Math.round(felicitat() / 3);
+    $("cors").textContent = "❤️".repeat(n) + "🤍".repeat(5 - n);
+    $("felicitatText").textContent = n >= 5 ? "Felices del tot! 🥰" : "Felicitat de hui";
+  }
+  const tb = {};
+  // qui: "gat" | "gos" | undefined → on apunta la cueta de la bombolla
+  function diu(id, text, qui){
+    const b = $(id); b.textContent = text; b.classList.add("vis");
+    b.style.setProperty("--cua", qui === "gat" ? "32%" : qui === "gos" ? "72%" : "50%");
+    b.classList.toggle("sense-cua", id === "bombollaP" && !qui);
+    clearTimeout(tb[id]); tb[id] = setTimeout(() => b.classList.remove("vis"), 4600);
+  }
+  ["bombollaP", "bombolla"].forEach(id => $(id).addEventListener("click", () => $(id).classList.remove("vis")));
+  function cors(qui){
+    if (calma) return;
+    const x = qui === "gat" ? 32 : 72;
+    for (let i = 0; i < 3; i++){
+      const c = document.createElement("span"); c.className = "cor"; c.textContent = i === 1 ? "💕" : "❤️";
+      c.style.left = (x + (i - 1) * 6) + "%"; c.style.top = (44 + Math.random() * 8) + "%"; c.style.animationDelay = (i * .15) + "s";
+      $("escena").appendChild(c); setTimeout(() => c.remove(), 2200);
+    }
+  }
+  function mimar(qui){
+    if (D.dormir){ diu("bombollaP", qui === "gat" ? `Shhh... ${E.noms.gat} està dormint 😴` : `Shhh... a descansar 😴💛`, qui); return; }
+    D.mims++; desa(); cors(qui); pintaCors(); anima(qui, "mim", 1150);
+    if (esNit) diu("bombollaP", qui === "gat" ? `${E.noms.gat} té sonet... les poses a dormir? 😪` : `Ja és hora de descansar, mama 🌙💛`, qui);
+    else diu("bombollaP", nom(tria(qui === "gat" ? FRASES_GAT : FRASES_GOS)), qui);
+  }
+  function accions(){
+    const a = $("accions"); a.innerHTML = "";
+    const boto = (emoji, text, fet, off, fn) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "accio" + (fet ? " fet" : "");
+      b.innerHTML = `<span aria-hidden="true">${emoji}</span>`; b.append(text); b.disabled = off; b.onclick = fn; a.appendChild(b);
+    };
+    boto("🍽️", D.menjar ? "Ja han menjat" : esMati ? "Donar-los l'esmorzar" : "Donar-los de menjar", D.menjar, D.menjar || D.dormir, () => {
+      if (D.menjar) return;
+      D.menjar = true; desa(); dibuixa(); accions(); anima("gat", "menja", 1850); anima("gos", "menja", 1850);
+      diu("bombollaP", nom(tria(FRASES_MENJAR)));
+    });
+    const queden = 3 - D.jocs;
+    boto("🎾", queden <= 0 ? "Ja han jugat prou" : D.jocs ? `Jugar una altra (${queden})` : "Jugar una estona", false, queden <= 0 || D.dormir, () => {
+      if (jugant || D.jocs >= 3) return;
+      D.jocs++; desa(); jugant = true; dibuixa(); accions();
+      anima("gos", "salta", 1300); setTimeout(() => anima("gat", "salta", 1300), 500);
+      diu("bombollaP", nom(tria(FRASES_JOC)));
+      setTimeout(() => { jugant = false; dibuixa(); accions(); }, 1650);
+    });
+    boto("😴", D.dormir ? "Ja dormen" : esNit ? "Posar-les a dormir" : "A dormir, a la nit", D.dormir, D.dormir || !esNit, () => {
+      if (D.dormir) return;
+      D.dormir = true; desa(); dibuixa(); accions();
+      diu("bombollaP", `Shhh... ${E.noms.gat} ja dorm 😴 Ara a descansar tu també, mama 💕`);
+    });
+    if (jugant) a.children[1].disabled = true;
+  }
+
+  /* ================= LA CARTA (la porta el gosset) ================= */
+  function missatge(o, i){
+    if (esDiaMare(o) && DATES_ESPECIALS["dia-mare"]) return {text: DATES_ESPECIALS["dia-mare"], especial:true};
+    if (DATES_ESPECIALS[md(o)]) return {text: DATES_ESPECIALS[md(o)], especial:true};
+    const n = MISSATGES.length; return {text: n ? MISSATGES[(((i-1) % n) + n) % n] : "T'estime ❤️", especial:false};
+  }
+  const msg = missatge(hui, idx);
+  $("encap").textContent = `${CONFIG.nom},`; $("text").textContent = nom(msg.text); $("firma").textContent = `— ${CONFIG.firma} ❤️`;
+  if (msg.especial) $("carta").classList.add("especial");
+  if (CONFIG.fotos && CONFIG.fotos.length){ const im = $("foto"); im.onload = () => im.hidden = false; im.onerror = () => im.hidden = true; im.src = CONFIG.fotos[idx % CONFIG.fotos.length]; }
+  let extres = false;
+  function mostraExtres(){ if (extres) return; extres = true; mostraRasca(); mostraEstat(); }
+  function actualitzaCarta(){
+    const llegida = !!llig(clauObert);
+    $("cartaBoto").hidden = llegida; $("sobreZona").hidden = llegida;
+    $("cartaBoto").textContent = `💌 T'ha arribat una carta!`;
+  }
+  function obriCarta(primera){
+    if (primera) guarda(clauObert, "1");
+    $("carta").hidden = false; actualitzaCarta(); mostraExtres();
+    if (primera) dibuixa();   // el gosset ja no té la carta a la boca
+  }
+  // amb els peluts: la carta la dona el gosset
+  $("cartaBoto").onclick = () => {
+    obriCarta(true); diu("bombollaP", `Ací tens la carta de hui 💌`);
+    $("carta").scrollIntoView({behavior:"smooth", block:"start"});
+  };
+  // sense peluts: el sobre de sempre
+  $("sobre").addEventListener("click", () => {
+    $("sobre").classList.add("fora");
+    setTimeout(() => obriCarta(true), 450);
+  }, {once:true});
+  if (llig(clauObert)) obriCarta(false);
+
+  /* ================= RASCA I GUANYA ================= */
+  function mostraRasca(){
+    const premi = RASQUES[esDiaMare(hui) ? "dia-mare" : clauHui]; if (!premi) return;
+    $("premi").textContent = premi; $("rasca").hidden = false;
+    const c = $("rascaCanvas"), clau = "rascat-" + iso(hui);
+    if (llig(clau)){ c.classList.add("fet"); return; }
+    const dpr = Math.min(2, devicePixelRatio || 1), W = c.offsetWidth, H = c.offsetHeight;
+    c.width = W*dpr; c.height = H*dpr; const x = c.getContext("2d"); x.scale(dpr,dpr);
+    x.fillStyle = "#161616"; x.fillRect(0,0,W,H);
+    x.fillStyle = "#fff"; x.font = "700 18px Inter, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillText("Rasca ací amb el dit ✨", W/2, H/2);
+    x.globalCompositeOperation = "destination-out";
+    let prem = false, n = 0, ant = null;
+    const pt = e => { const b = c.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+    const rasca = p => { x.lineWidth = 42; x.lineCap = "round"; x.beginPath(); x.moveTo(...(ant || p)); x.lineTo(...p); x.stroke(); ant = p; if (++n % 10 === 0) comprova(); };
+    function comprova(){ const d = x.getImageData(0,0,c.width,c.height).data; let b = 0, t = 0; for (let i = 3; i < d.length; i += 64){ t++; if (d[i] < 128) b++; } if (b/t > .5){ c.classList.add("fet"); guarda(clau,"1"); if (esCumple) confeti(); prem = false; } }
+    c.addEventListener("pointerdown", e => { prem = true; ant = null; c.setPointerCapture(e.pointerId); rasca(pt(e)); });
+    c.addEventListener("pointermove", e => { if (prem) rasca(pt(e)); });
+    c.addEventListener("pointerup", () => { prem = false; ant = null; comprova(); });
+    c.addEventListener("pointercancel", () => { prem = false; ant = null; });
+  }
+
+  /* ================= COM ESTÀS HUI ================= */
+  const wa = t => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(t)}`;
+  function mostraEstat(){
+    $("estat").hidden = false;
+    const cont = $("opcions"), clau = "estat-" + iso(hui);
+    ESTATS.forEach((s, i) => {
+      const b = document.createElement("button"); b.className = "opcio"; b.innerHTML = `<span>${s.emoji}</span>`; b.append(s.nom);
+      b.addEventListener("click", () => { guarda(clau, String(i)); triaEstat(i); }); cont.appendChild(b);
+    });
+    function triaEstat(i){
+      [...cont.children].forEach((b,j) => b.classList.toggle("triada", j === i));
+      $("resposta").textContent = ESTATS[i].resposta; $("resposta").hidden = false;
+      if (CONFIG.whatsapp){ $("waEstat").href = wa(ESTATS[i].wa); $("waEstat").hidden = false; }
+    }
+    const g = llig(clau); if (g !== null && ESTATS[+g]) triaEstat(+g);
+    if (CONFIG.whatsapp){ $("waCor").href = wa(`He llegit la carta de hui ❤️ ${E.noms.gat} et saluda 🐱`); $("waCor").hidden = false; }
+  }
+
+  /* ================= EL ROSER: una rosa nova cada setmana ================= */
+  // Cada rosa té la seua frase fixa (SORPRESES, en ordre, sense repetir mai).
+  // Quan toca la rosa 31 el roser torna a començar per 1 rosa.
+  // Si ja no queden frases noves, en lloc del roser ix un avís per a Francesc.
+  const MAX_R = 30;
+  const rosesTotals = i => 1 + Math.floor(Math.max(0, i) / 7);   // roses florides des del principi
+  // CONFIG.provaRoserPle = true → mostra el roser ple (30 roses) per a provar-lo
+  const provaPle = CONFIG.provaRoserPle === true;
+  const totals = provaPle ? MAX_R : rosesTotals(idx), primera = Math.floor((totals - 1) / MAX_R) * MAX_R;
+  const roses = totals - primera, novaRosa = !provaPle && idx > 0 && totals > rosesTotals(idx - 1);
+  const senseFrases = totals > SORPRESES.length;
+  const fulla = (x, y, a, m) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(0)}) scale(${m || 1})"><path d="M0 0 Q7 -6 16 0 Q7 6 0 0 Z" fill="#3d6b47"/><path d="M1.5 0 H13" stroke="#5c8a65" stroke-width=".9"/></g>`;
+  function rosa(x, y, i, nova){
+    const rot = (i * 37) % 72, s = (.92 + (i % 3) * .06).toFixed(2);
+    let p = "";
+    for (let k = 0; k < 5; k++) p += `<ellipse cx="0" cy="-6.2" rx="6.4" ry="7" fill="#d9536f" stroke="#b9415d" stroke-width=".7" transform="rotate(${k * 72 + rot})"/>`;
+    return `<g class="r" data-i="${i}" role="button" tabindex="0" aria-label="Rosa ${i + 1}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})"><g${nova ? ' class="r-nova"' : ""}>
+      <circle r="18" fill="transparent"/><path d="M-7 7 L0 13 L7 7 L0 9 Z" fill="#3d6b47"/>
+      <g class="tancada"><path d="M-6 6 Q-9 -2 -4 -6 L-2 4 Z M6 6 Q9 -2 4 -6 L2 4 Z" fill="#3d6b47"/>
+        <path d="M0 -13 C7 -8 8.5 2 0 9 C-8.5 2 -7 -8 0 -13 Z" fill="#c4405d" stroke="#a8304a" stroke-width=".8"/>
+        <path d="M0 -13 C-4 -6 -3 3 0 9" stroke="#a8304a" stroke-width="1" fill="none"/><path d="M-6.5 -1 Q-1 -4 5 -9" stroke="#e36e88" stroke-width="1.1" fill="none" stroke-linecap="round"/></g>
+      <g class="oberta"><circle r="11.5" fill="#c4405d"/>${p}<circle r="6.6" fill="#e36e88"/>
+      <path d="M-.4 -.4 m-2.6 0 a2.6 2.6 0 1 1 5.2 0 a4.2 4.2 0 1 1 -8.4 0 a5.6 5.6 0 0 1 2 -4.4" stroke="#a8304a" stroke-width="1.3" fill="none" stroke-linecap="round"/></g></g></g>`;
+  }
+  function dibuixaRoser(){
+    if (senseFrases){
+      $("planta").innerHTML = `<div class="pensant"><span>✍️🌹</span>Pensant frases noves per a les teues roses...<br><b>(avisa a ${CONFIG.firma})</b></div>`;
+      $("peuPlanta").textContent = "";
+      return;
+    }
+    const r0 = aleatori(21), pos = []; let k = 0;
+    while (pos.length < MAX_R && k++ < 10000){ const x = 40 + r0()*220, y = 18 + r0()*140; if (((x-150)/112)**2 + ((y-100)/82)**2 < 1 && pos.every(([a,b]) => Math.hypot(x-a, y-b) > 27)) pos.push([x,y]); }
+    // les primeres roses ixen a prop del test; el roser creix cap amunt i cap als costats
+    pos.sort((a,b) => Math.hypot(a[0]-150, (a[1]-150)*1.25) - Math.hypot(b[0]-150, (b[1]-150)*1.25));
+    let tiges = "", fulles = "", flors = ""; const r = aleatori(5);
+    pos.slice(0, roses).forEach(([x,y], i) => {
+      const bx = 150 + (r()-.5)*18, cx = (bx + x) / 2 + (r() - .5) * 26, cy = (194 + y) / 2 + 12;
+      tiges += `<path d="M${bx.toFixed(1)} 194 Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x.toFixed(1)} ${(y+9).toFixed(1)}" stroke="#2f4a35" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+      const fx = (cx + x) / 2, fy = (cy + y) / 2 + 8;
+      fulles += fulla(fx, fy, x < 150 ? 200 + r()*30 : -20 - r()*30, .85);
+      if (i % 2) fulles += fulla(fx + (x < 150 ? 4 : -4), fy + 14, x < 150 ? -30 : 210, .7);
+      flors += rosa(x, y, i, novaRosa && i === roses - 1);
+    });
+    [[150,190,-150],[150,190,-30],[150,186,-110],[150,186,-70],[148,192,190],[152,192,-10]].forEach(([x,y,a]) => fulles += fulla(x, y, a, 1.1));
+    // la vista s'ajusta a l'altura del roser perquè no quede un buit al principi
+    const dalt = Math.max(0, Math.min(110, Math.min(...pos.slice(0, roses).map(p => p[1])) - (esEstiu ? 40 : 26)));
+    $("planta").innerHTML = `<svg viewBox="0 ${dalt.toFixed(0)} 300 ${(250 - dalt).toFixed(0)}" role="img" aria-label="Roser amb ${roses} ${roses === 1 ? "rosa" : "roses"}">
+      ${esEstiu ? `<g transform="translate(262 ${(dalt + 30).toFixed(0)})"><circle r="13" fill="#f8cf55"/><g stroke="#f8cf55" stroke-width="2.4" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a => `<path d="M0 -18 V-23" transform="rotate(${a})"/>`).join("")}</g></g>` : ""}
+      <ellipse cx="150" cy="242" rx="54" ry="5" fill="#161616" opacity=".08"/>
+      ${tiges}${fulles}${flors}
+      <path d="M112 196 H188 L179 240 H121 Z" fill="#161616"/><rect x="106" y="189" width="88" height="13" rx="4" fill="#161616"/><rect x="117" y="215" width="66" height="4" rx="2" fill="#d9536f"/>
+    </svg>`;
+    const t = roses === 1 ? "1 rosa" : `${roses} roses`;
+    let p = provaPle ? `Vista de prova: roser ple · <b>${t}</b>` : novaRosa ? `Hui ha florit una rosa nova! 🌹 · <b>${t}</b>` : `Dia ${idx + 1} del teu roser · <b>${t}</b>`;
+    if (esEstiu && !novaRosa) p += " · ja és estiu ☀️";
+    if (!llig("tocat")) p += "<br>Toca una rosa per a obrir-la 👆";
+    $("peuPlanta").innerHTML = p;
+  }
+  dibuixaRoser();
+  let rosaOberta = null;
+  function tocaRosa(g){
+    if (!g || senseFrases) return;
+    const m = $("msgRosa");
+    if (rosaOberta === g){ g.classList.remove("ob"); rosaOberta = null; m.hidden = true; return; }
+    if (rosaOberta) rosaOberta.classList.remove("ob");
+    g.classList.add("ob"); rosaOberta = g;
+    m.textContent = nom(SORPRESES[primera + +g.dataset.i]); m.hidden = false;
+    if (!llig("tocat")){ guarda("tocat","1"); $("peuPlanta").innerHTML = $("peuPlanta").innerHTML.replace(/<br>.*$/, ""); }
+  }
+  $("planta").addEventListener("click", e => tocaRosa(e.target.closest(".r")));
+  $("planta").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.closest(".r")){ e.preventDefault(); tocaRosa(e.target.closest(".r")); } });
+
+  /* ================= CARTES ANTERIORS ================= */
+  if (idx > 0){
+    const l = $("arxiuLlista");
+    for (let k = idx - 1; k >= 0; k--){
+      const o = deUtc(utc(inici) + k*DIA), li = document.createElement("li");
+      const d = document.createElement("div"); d.className = "d"; d.textContent = textData(o);
+      const m = document.createElement("div"); m.className = "m"; m.textContent = nom(missatge(o, k).text);
+      li.append(d, m); l.appendChild(li);
+    }
+    $("arxiuTitol").textContent = idx === 1 ? "La carta d'ahir 💌" : `Cartes anteriors (${idx}) 💌`;
+    $("arxiu").hidden = false;
+  }
+
+  /* ================= NOMS DELS PELUTS ================= */
+  function obriNoms(){ $("nomGat").value = E.noms.gat; $("nomGos").value = E.noms.gos; $("velo").hidden = false; }
+  $("formNoms").addEventListener("submit", e => {
+    e.preventDefault();
+    E.noms.gat = $("nomGat").value.trim() || CONFIG.gat;
+    E.noms.gos = $("nomGos").value.trim() || CONFIG.gos;
+    E.triats = true; desa(); $("velo").hidden = true;
+    dibuixa(); actualitzaCarta(); diu("bombollaP", `${E.noms.gat} i ${E.noms.gos} et volen molt 🥰💕`);
+  });
+  $("canviaNoms").onclick = obriNoms;
+
+  /* ================= CONFETI (només el dia del cumple) ================= */
+  function confeti(){
+    if (calma) return;
+    const cv = $("confeti"), cx = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = innerWidth*dpr; cv.height = innerHeight*dpr; cx.setTransform(dpr,0,0,dpr,0,0);
+    const cols = ["#d9536f","#161616","#f4c64a","#fbe7ec","#857563"];
+    let p = Array.from({length:90}, (_, i) => ({x:Math.random()*innerWidth, y:-20 - Math.random()*220, vy:1.2 + Math.random()*1.8, r:Math.random()*6, w:6+Math.random()*5, h:4+Math.random()*4, c:cols[i % cols.length]}));
+    (function pas(){
+      cx.clearRect(0,0,innerWidth,innerHeight); p = p.filter(q => q.y < innerHeight + 20);
+      for (const q of p){ q.y += q.vy; q.x += Math.sin(q.y/40)*.5; q.r += .04; cx.save(); cx.translate(q.x,q.y); cx.rotate(q.r); cx.fillStyle = q.c; cx.fillRect(-q.w/2,-q.h/2,q.w,q.h); cx.restore(); }
+      if (p.length) requestAnimationFrame(pas); else cx.clearRect(0,0,innerWidth,innerHeight);
+    })();
+  }
+
+  /* ================= ARRENCADA ================= */
+  /* mostrar / amagar els peluts */
+  function aplicaMode(){
+    document.body.classList.toggle("amb-peluts", E.visibles);
+    $("pota").hidden = E.visibles;
+  }
+  $("amagar").onclick = () => { E.visibles = false; desa(); aplicaMode(); scrollTo({top:0, behavior:"smooth"}); };
+  $("pota").onclick = () => {
+    E.visibles = true; desa(); aplicaMode(); dibuixa(); scrollTo({top:0, behavior:"smooth"});
+    setTimeout(() => diu("bombollaP", `${E.noms.gat} t'ha trobat a faltar 🐾💕`), 400);
+  };
+
+  dibuixa(); accions(); actualitzaCarta(); aplicaMode();
+  if (!E.triats) obriNoms();
+  else if (E.visibles) setTimeout(() => {
+    if (D.dormir) return;
+    if (esNit) diu("bombollaP", `${E.noms.gat} té sonet 😪 La poses a dormir?`);
+    else if (esMati && !D.menjar) diu("bombollaP", `Bon dia! ${E.noms.gat} t'esperava per a esmorzar 🍽️`);
+    else if (!llig(clauObert)) diu("bombollaP", `T'ha arribat una carta 💌`);
+  }, 700);
+  if (esCumple) setTimeout(confeti, 600);
+
+  const installada = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+  if (!installada && !llig("avis-tancat")){ $("avis").hidden = false; $("tancaAvis").onclick = () => { $("avis").hidden = true; guarda("avis-tancat","1"); }; }
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+  /* A l'iPhone l'app instal·lada no es recarrega sola: si torna a obrir-la un altre dia
+     (o ha canviat el moment del dia), es recarrega perquè tot estiga al dia. */
+  const moment = () => { const n = new Date(), h = n.getHours(); return `${n.toDateString()}|${h >= 21 || h < 5 ? "n" : h >= 20 ? "v" : h >= 13 ? "t" : "m"}`; };
+  const momentInici = moment();
+  if (!params.has("dia") && !params.has("hora")) document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && moment() !== momentInici && $("velo").hidden) location.reload();
+  });
+})();
+</script>
+</body>
+</html>

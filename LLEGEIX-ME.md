@@ -1,0 +1,43 @@
+# Per a tu · versión a medida de mamá (con Els peluts)
+
+**Dos formas de verla:**
+- **Con los peluts** (así se abre la primera vez): arriba salen el gato y el perro, con los botones de desayuno, jugar y dormir. La carta del día se la da el perro. El roser queda más abajo.
+- **Sin los peluts**: si pulsa «🙈 Amagar els peluts», todo queda como la versión de antes. El roser va arriba y la carta sale del sobre. Abajo a la derecha aparece una patita 🐾 para volver a sacarlos.
+
+La app recuerda la forma que eligió la última vez.
+
+También incluye:
+- La tarjeta de bona nit a partir de las 21:00.
+- El tiempo en Carcaixent y la cuenta atrás.
+- El rasca en las fechas especiales.
+- «Com estàs hui?» con WhatsApp.
+- Las cartas anteriores.
+- La primera vez le pide los nombres del gato y el perro.
+
+Editar: `missatges.js` (`CONFIG.whatsapp`, los nombres por defecto `gat`/`gos`, las cartas, `RASQUES`).
+Subir: un repo público → subir todos los archivos → Settings → Pages → main / root.
+Probar: `?dia=2026-12-25&hora=9`, `?dia=2026-12-25&hora=22`, `?dia=2027-07-21&hora=11`.
+
+## Cambios de la v3 (pulida)
+- Gato y perro redibujados con más detalle (sombras, ojos verdes medio cerrados, oreja doblada, bichón con moño), con animaciones suaves al tocarlos, al comer y al jugar. De noche duermen en sus camitas.
+- La habitación es nueva: ventana con cortinas y cielo según la hora, cuadro con corazón, tele y árbol de Navidad o guirnalda en el cumple.
+- El roser tiene rosas con pétalos, empieza pequeño junto a la maceta y crece hacia arriba.
+- Bugs arreglados:
+  - Al volver a abrir la app otro día desde el iPhone se recarga sola (antes podía quedarse la carta de ayer).
+  - El service worker ya no borra la caché de las otras apps del mismo github.io.
+  - Los nombres de los peluts no pueden romper el dibujo.
+  - No se puede pulsar «jugar» dos veces seguidas.
+  - Las gafas de sol solo salen de día.
+  - El título no deja el emoji solo en una línea.
+  - «Dies junts» no hace crecer los datos guardados sin límite.
+
+## Cambios de la v4 (roser con mensajes)
+- Las rosas salen cerradas (capullo). Al tocar una se abre y debajo aparece su mensaje; al tocarla otra vez se cierra y el mensaje se esconde. Si tocas otra, la anterior se cierra.
+- Cada rosa tiene siempre el mismo mensaje: la rosa número N usa la frase N de `SORPRESES` (en orden, en `missatges.js`). Nunca se repite una frase.
+- Sigue saliendo una rosa nueva cada semana. Al llegar a la rosa 31 el roser vuelve a empezar con 1 rosa (y sigue con las frases siguientes).
+- Cuando la rosa que toca ya no tiene frase nueva, en vez del roser sale «Pensant frases noves... (avisa a Francesc)». Para arreglarlo basta con añadir más frases al final de `SORPRESES`.
+- Probar: `?dia=2027-01-01&hora=11` (2 rosas), `?dia=2027-03-19&hora=11` (ahora hay 30 frases; el aviso saldría con la rosa 31, unos 30 semanas después).
+- Hay 30 frases en `SORPRESES`. Para ver el roser lleno de prueba: en `CONFIG` de `missatges.js` añade `provaRoserPle: true` (quítalo antes de dárselo).
+- Las dos peluts son hembras: «la gateta» y «la gosseta» (por defecto «Nala» y «Nera»). En los textos se las nombra por su nombre, salvo en los mensajes de «t'espera» o «t'ha trobat a faltar»: ahí solo sale la gata.
+- Nera ya no está: no se la nombra en cosas del día a día (comer, jugar, dormir, traer la carta). Sus frases al tocarla son de recuerdo, tipo «Nera hui et recomana descansar i vore 9-1-1». Las actividades van con Nala.
+- Nera lleva siempre un gorro de marinero (también dormida) y en Navidad, además, bufanda roja.
