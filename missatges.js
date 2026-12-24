@@ -8,7 +8,7 @@ const CONFIG = {
   firma: "Francesc",
   inici: "2026-12-25",
   cumple: "07-21",
-  whatsapp: "34663917396",                 // el teu número amb prefix, ex: "34612345678"
+  whatsapp: "34663927396",                 // el teu número amb prefix, ex: "34612345678"
   ciutat: { nom: "Carcaixent", lat: 39.1219, lon: -0.4481 },
   fotos: [],
   gat: "Nala",           // noms per defecte dels peluts (ella els pot canviar)
