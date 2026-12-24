@@ -58,3 +58,7 @@ Probar: `?dia=2026-12-25&hora=9`, `?dia=2026-12-25&hora=22`, `?dia=2027-07-21&ho
 
 ## Cambios de la v6.1
 - La carta la lleva Nala en la boca (antes la llevaba Nera), en el 3D y en el dibujo de reserva.
+
+## Cambios de la v6.2
+- Arreglado: con el WhatsApp puesto, al volver a abrir la app después de leer la carta no salían los peluts ni el roser.
+- Si el iPhone cierra el 3D en segundo plano, al volver sale el dibujo de reserva y el 3D se monta otra vez solo.

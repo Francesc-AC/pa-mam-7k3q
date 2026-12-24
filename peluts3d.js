@@ -759,11 +759,18 @@ window.Peluts3D = (function(){
     function acaba(){ dormit = true; revisa(); R.dispose(); }
     function aplica(){ dpr = Math.min(2, devicePixelRatio || 1, [2,1.5,1.25,1][nivell]); for (const p of tots) for (const q of p.pelades){ const u = q.userData; u.pel.geometry.instanceCount = Math.round(u.capes*[1,.75,.6,.5][nivell]); const a = u.pel.geometry.attributes.aCapa, n = u.pel.geometry.instanceCount; for (let i = 0; i < n; i++) a.setX(i, (n-i)/n*.97); a.needsUpdate = true; } mida(); }
     function revisa(){ const cal = !calma && !dormit && visible && !document.hidden; if (cal === viu) return; viu = cal; if (viu){ ant = performance.now(); lent = fotos = tFps = 0; if (!req) req = requestAnimationFrame(quadre); } }
+    let obsM = null, obsV = null, tPerdut = 0;
     caixa.innerHTML = ""; caixa.appendChild(llenc); llenc.setAttribute("role", "img"); llenc.setAttribute("aria-label", o.etiqueta || "");
-    if ("ResizeObserver" in window) new ResizeObserver(() => { if (caixa.clientWidth !== W) mida(); }).observe(caixa); else addEventListener("resize", mida);
-    if ("IntersectionObserver" in window) new IntersectionObserver(e => { visible = e[e.length-1].isIntersecting; revisa(); }).observe(caixa);
-    document.addEventListener("visibilitychange", revisa);
-    llenc.addEventListener("webglcontextlost", e => { e.preventDefault(); dormit = true; revisa(); }); llenc.addEventListener("webglcontextrestored", () => { dormit = false; mida(); revisa(); });
+    if ("ResizeObserver" in window) (obsM = new ResizeObserver(() => { if (caixa.clientWidth !== W) mida(); })).observe(caixa); else addEventListener("resize", mida);
+    if ("IntersectionObserver" in window) (obsV = new IntersectionObserver(e => { visible = e[e.length-1].isIntersecting; revisa(); })).observe(caixa);
+    // l'iPhone pot tancar el 3D mentre l'app està en segon pla: si en tornar no el recupera prompte, s'avisa l'app
+    const perdut = () => R.getContext().isContextLost();
+    function vigila(){ clearTimeout(tPerdut); if (!document.hidden && perdut()) tPerdut = setTimeout(() => { if (document.hidden || !perdut()) return; tanca(); if (o.onPerdut) o.onPerdut(); }, 1200); }
+    const torna = () => { revisa(); vigila(); };
+    function tanca(){ dormit = true; revisa(); if (obsM) obsM.disconnect(); else removeEventListener("resize", mida); if (obsV) obsV.disconnect(); document.removeEventListener("visibilitychange", torna); llenc.removeEventListener("webglcontextrestored", recupera); R.dispose(); }
+    function recupera(){ clearTimeout(tPerdut); dormit = false; mida(); revisa(); }
+    document.addEventListener("visibilitychange", torna);
+    llenc.addEventListener("webglcontextlost", e => { e.preventDefault(); dormit = true; revisa(); vigila(); }); llenc.addEventListener("webglcontextrestored", recupera);
 
     posaEstat(o.estat || {}, true); tots.forEach(p => { if (!estat.dorm){ seu(p); calmaCap(p); p.ja(); } });
     if (estat.carta === "boca") gat.S.boca.d = gat.S.boca.v = 0;
