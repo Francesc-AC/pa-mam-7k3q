@@ -1,7 +1,7 @@
 # Per a tu · versión a medida de mamá (con Els peluts)
 
 **Dos formas de verla:**
-- **Con los peluts** (así se abre la primera vez): arriba salen el gato y el perro, con los botones de desayuno, jugar y dormir. La carta del día se la da el perro. El roser queda más abajo.
+- **Con los peluts** (así se abre la primera vez): arriba salen el gato y el perro, con los botones de desayuno, jugar y dormir. La carta del día se la da la gata. El roser queda más abajo.
 - **Sin los peluts**: si pulsa «🙈 Amagar els peluts», todo queda como la versión de antes. El roser va arriba y la carta sale del sobre. Abajo a la derecha aparece una patita 🐾 para volver a sacarlos.
 
 La app recuerda la forma que eligió la última vez.
@@ -41,3 +41,20 @@ Probar: `?dia=2026-12-25&hora=9`, `?dia=2026-12-25&hora=22`, `?dia=2027-07-21&ho
 - Las dos peluts son hembras: «la gateta» y «la gosseta» (por defecto «Nala» y «Nera»). En los textos se las nombra por su nombre, salvo en los mensajes de «t'espera» o «t'ha trobat a faltar»: ahí solo sale la gata.
 - Nera ya no está: no se la nombra en cosas del día a día (comer, jugar, dormir, traer la carta). Sus frases al tocarla son de recuerdo, tipo «Nera hui et recomana descansar i vore 9-1-1». Las actividades van con Nala.
 - Nera lleva siempre un gorro de marinero (también dormida) y en Navidad, además, bufanda roja.
+
+## Cambios de la v5 (els peluts en 3D)
+- Nala, Nera y la habitación ahora son 3D de verdad (three.js), con pelo, luz y sombras. Se mantiene todo lo decidido: oreja doblada de Nala, gorro de marinero de Nera siempre, bufandas en Navidad, gafas en verano, flor en primavera y gorro de fiesta de Nala en el cumple.
+- Animaciones nuevas: caminan hasta el cuenco y comen, se pasan la pelota, se tumban en sus camitas a dormir y reaccionan a las caricias. Cuando están tranquilas parpadean, miran alrededor y Nala se lava la patita.
+- Arrastrando de lado sobre la habitación se ve un poco desde otro ángulo.
+- Archivos nuevos que **hay que subir también**: `peluts3d.js` (los modelos y las animaciones) y la carpeta `lib/` (three.js r188, licencia MIT). Funciona sin conexión.
+- Si el móvil va justo, baja la calidad sola; si no puede con el 3D, sale el dibujo de la v4. Con «Reducir movimiento» activado en el iPhone, el 3D sale quieto.
+- No ha cambiado nada de `missatges.js`: si ya lo habías editado, puedes conservar el tuyo.
+
+## Cambios de la v6 (más fluidez y ojos de Nala)
+- Nala tiene los ojos verdes bien abiertos y redondos, con las pupilas grandes (también en el dibujo de reserva).
+- Movimientos más suaves: arrancan y frenan poco a poco, nunca se quedan congeladas y comer, jugar y dormir van con más calma.
+- La escena es mucho más ligera para el móvil. Si no llega a buen ritmo, ajusta la calidad sola.
+- Si ya habías subido la v5: sube todo otra vez. `lib/three-r188.min.js` ya no se usa (ahora es `lib/three-r188b.min.js`) y puedes borrarlo.
+
+## Cambios de la v6.1
+- La carta la lleva Nala en la boca (antes la llevaba Nera), en el 3D y en el dibujo de reserva.

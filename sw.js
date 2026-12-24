@@ -1,8 +1,8 @@
 // Primer intenta la xarxa (així els missatges nous arriben sempre)
 // i, si no hi ha connexió, tira de la còpia guardada.
 // Quan canvies index.html o missatges.js no cal tocar res: el canvi arriba sol.
-const CACHE = "per-a-tu-adaptada-v4";
-const BASE = ["./", "index.html", "missatges.js", "manifest.json",
+const CACHE = "per-a-tu-adaptada-v6.1";
+const BASE = ["./", "index.html", "missatges.js", "peluts3d.js", "lib/three-r188b.min.js", "manifest.json",
   "icones/apple-touch-icon.png", "icones/icona-192.png", "icones/icona-512.png"];
 
 self.addEventListener("install", e => {
@@ -19,6 +19,14 @@ self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   // el temps sempre fresc i sense guardar (l'app ja en guarda una còpia)
   if (url.hostname === "api.open-meteo.com") return;
+  // la llibreria 3D no canvia mai (la versió va en el nom): primer la còpia guardada, així obri més ràpid
+  if (url.origin === location.origin && url.pathname.includes("/lib/")){
+    e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(x => {
+      if (x.ok){ const copia = x.clone(); caches.open(CACHE).then(c => c.put(e.request, copia)); }
+      return x;
+    })));
+    return;
+  }
   e.respondWith(
     fetch(e.request).then(r => {
       if (r.ok && (url.origin === location.origin || r.type === "cors")) {

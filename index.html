@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Per a tu</title>
-<meta name="claude:search" content="Una app personal de cartas diarias en valencià, amb un gat i un gos que es poden alimentar, fer jugar i fer dormir, un roser que creix i una habitació il·lustrada. Cada dia mostra una carta nova, una salutació segons l hora i un compte enrere.">
+<meta name="claude:search" content="Una app personal de cartas diarias en valencià, amb una gateta i una gosseta en 3D que es poden alimentar, fer jugar i fer dormir, un roser que creix i una habitació en 3D. Cada dia mostra una carta nova, una salutació segons l hora i un compte enrere.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -48,6 +48,9 @@
   /* peluts */
   .escena{padding:10px}
   .escena svg{display:block; width:100%; height:auto; border-radius:16px}
+  #dibuix{position:relative; aspect-ratio:340/260; border-radius:16px; overflow:hidden; background:#f7e4d0}
+  #dibuix canvas{animation:entra .6s ease both}
+  @keyframes entra{from{opacity:0}to{opacity:1}}
   .pelut{cursor:pointer; transform-box:fill-box; transform-origin:50% 100%}
   .cua{transform-box:fill-box; transform-origin:0% 100%; animation:cua 4s ease-in-out infinite}
   .cua-gos{transform-box:fill-box; transform-origin:100% 100%; animation:cuag 1.8s ease-in-out infinite}
@@ -406,16 +409,15 @@
     return p + `<circle cx="${x}" cy="${y}" r="2.2" fill="#f4c64a"/>`;
   }
 
-  /* ---------- el gatet (atigrat, orella dreta doblegada, ulls verds mig tancats) ---------- */
+  /* ---------- el gatet (atigrat, orella dreta doblegada, ulls verds ben oberts) ---------- */
   const COS_GAT = "M-21 0 C-31 -4 -33 -24 -27 -38 C-23 -49 -16 -57 -11 -61 L11 -61 C16 -57 23 -49 27 -38 C33 -24 31 -4 21 0 Z";
   function capGat(dorm){
     const ulls = dorm
       ? `<path d="M-15 -77 Q-9 -73 -3 -77 M3 -77 Q9 -73 15 -77" stroke="${G.ratlla}" stroke-width="1.9" fill="none" stroke-linecap="round"/>`
       : `<g class="ulls">
-          <path d="M-15.6 -78 Q-9 -80 -2.4 -78 Q-9 -71.6 -15.6 -78 Z M2.4 -78 Q9 -80 15.6 -78 Q9 -71.6 2.4 -78 Z" fill="${G.ull}"/>
-          <ellipse cx="-9" cy="-76.3" rx="1.5" ry="2.5" fill="#1b1b1b"/><ellipse cx="9" cy="-76.3" rx="1.5" ry="2.5" fill="#1b1b1b"/>
-          <path d="M-16.2 -77.8 Q-9 -80.4 -1.8 -77.8 M1.8 -77.8 Q9 -80.4 16.2 -77.8" stroke="${G.ratlla}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-          <circle cx="-7.3" cy="-76.6" r=".9" fill="#fff"/><circle cx="10.7" cy="-76.6" r=".9" fill="#fff"/></g>`;
+          <circle cx="-9.2" cy="-77" r="5.6" fill="${G.ull}" stroke="${G.ratlla}" stroke-width="1.1"/><circle cx="9.2" cy="-77" r="5.6" fill="${G.ull}" stroke="${G.ratlla}" stroke-width="1.1"/>
+          <ellipse cx="-9.2" cy="-76.8" rx="3.5" ry="4" fill="#1b1b1b"/><ellipse cx="9.2" cy="-76.8" rx="3.5" ry="4" fill="#1b1b1b"/>
+          <circle cx="-7.7" cy="-78.6" r="1.4" fill="#fff"/><circle cx="10.7" cy="-78.6" r="1.4" fill="#fff"/></g>`;
     return `
       <path d="M-21 -84 L-24 -109 Q-23 -112 -20 -110 L-7 -97 Z" fill="${G.pell}"/><path d="M-19 -89 L-21 -104 L-11 -96 Z" fill="${G.rosa}" opacity=".85"/>
       <path d="M7 -97 L19 -109 L24 -86 Z" fill="${G.pell}"/><path d="M11 -96 L18 -104 L20 -91 Z" fill="${G.rosa}" opacity=".85"/>
@@ -431,7 +433,7 @@
       <path d="M0 -64.2 v1.6 M0 -62.6 q-2.6 2.6 -5.4 .8 M0 -62.6 q2.6 2.6 5.4 .8" stroke="${G.ratlla}" stroke-width="1.2" fill="none" stroke-linecap="round"/>
       <path d="M-8 -64 L-28 -67 M-8 -62 L-27 -58 M8 -64 L28 -67 M8 -62 L27 -58" stroke="#c9c1b6" stroke-width=".9" stroke-linecap="round"/>`;
   }
-  function gat(dorm){
+  function gat(dorm, ambCarta){
     if (dorm) return `<g class="dorm">
       <ellipse cx="0" cy="2" rx="44" ry="7" fill="url(#gOmbra)"/>
       <path d="M30 -6 C44 -4 42 8 24 6 C10 5 -10 6 -26 3" stroke="${G.pell}" stroke-width="9" fill="none" stroke-linecap="round"/>
@@ -445,6 +447,7 @@
     else if (esNadal) acc += `<path d="M-19 -60 Q0 -52 19 -60 L19 -53 Q0 -45 -19 -53 Z" fill="#c8303a"/><path d="M8 -54 l3 17 l7 -1 l-3 -17 Z" fill="#c8303a"/><path d="M11 -40 l7 -1 M10.5 -43 l7 -1" stroke="#fff" stroke-width="1.2" opacity=".7"/>`;
     if (esEstiu && esDeDia) acc += ulleres(-78, 14);
     if (esPrimavera && !esCumple) acc += flor(-19, -100);
+    if (ambCarta) acc += `<g transform="translate(2 -56) rotate(-8)"><rect x="-13" y="-7" width="26" height="17" rx="2" fill="#fff" stroke="#161616" stroke-width="1.3"/><path d="M-13 -7 L0 3.5 L13 -7" stroke="#161616" stroke-width="1.3" fill="none"/><circle cx="0" cy="3" r="2.8" fill="#d9536f"/></g>`;
     return `<g>
       <ellipse cx="0" cy="1" rx="34" ry="6" fill="url(#gOmbra)"/>
       <g class="cua"><path d="M20 -8 C42 -12 46 -40 34 -58 C31 -63 26 -62 27 -56" stroke="${G.pell}" stroke-width="9" fill="none" stroke-linecap="round"/>
@@ -487,14 +490,12 @@
   function llacet(x, y){
     return `<g transform="translate(${x} ${y})"><path d="M0 0 L-10 -6 Q-12 0 -10 6 Z M0 0 L10 -6 Q12 0 10 6 Z" fill="#d9536f"/><circle r="3" fill="#a8304a"/></g>`;
   }
-  function capGos(dorm, ambCarta){
+  function capGos(dorm){
     const ulls = dorm
       ? `<path d="M-14 -81 q4.5 3.6 9 0 M5 -81 q4.5 3.6 9 0" stroke="#2c2424" stroke-width="2" fill="none" stroke-linecap="round"/>`
       : `<g class="ulls"><circle cx="-9.5" cy="-82" r="4.6" fill="#1b1616"/><circle cx="9.5" cy="-82" r="4.6" fill="#1b1616"/>
           <circle cx="-8" cy="-83.6" r="1.5" fill="#fff"/><circle cx="11" cy="-83.6" r="1.5" fill="#fff"/><circle cx="-10.6" cy="-80.6" r=".7" fill="#fff" opacity=".7"/><circle cx="8.4" cy="-80.6" r=".7" fill="#fff" opacity=".7"/></g>`;
-    const boca = ambCarta
-      ? `<g transform="translate(3 -64) rotate(-8)"><rect x="-13" y="-7" width="26" height="17" rx="2" fill="#fff" stroke="#161616" stroke-width="1.3"/><path d="M-13 -7 L0 3.5 L13 -7" stroke="#161616" stroke-width="1.3" fill="none"/><circle cx="0" cy="3" r="2.8" fill="#d9536f"/></g>`
-      : dorm ? `<path d="M-3 -68 q3 2 6 0" stroke="#3a3030" stroke-width="1.3" fill="none" stroke-linecap="round"/>`
+    const boca = dorm ? `<path d="M-3 -68 q3 2 6 0" stroke="#3a3030" stroke-width="1.3" fill="none" stroke-linecap="round"/>`
       : `<path d="M0 -70.5 v2.4 M0 -68.1 q-3.6 3.2 -7 .4 M0 -68.1 q3.6 3.2 7 .4" stroke="#3a3030" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M-3 -66.6 Q0 -58.5 3 -66.6 Z" fill="#e8899b"/>`;
     return `
       ${borrissol(-25, -70, 9, 17, 7, 6, "url(#gCrema)", 11)}${borrissol(25, -70, 9, 17, 7, 6, "url(#gCrema)", 12)}
@@ -505,12 +506,12 @@
       <ellipse cx="0" cy="-73.5" rx="5.4" ry="4.1" fill="#1d1717"/><ellipse cx="-1.6" cy="-74.8" rx="1.6" ry=".95" fill="#7a6d6d"/>
       ${boca}`;
   }
-  function gos(dorm, ambCarta){
+  function gos(dorm){
     if (dorm) return `<g class="dorm">
       <ellipse cx="0" cy="2" rx="46" ry="7" fill="url(#gOmbra)"/>
       <g class="cos">${borrissol(-4, -15, 32, 14, 14, 8, "url(#gBlanc)", 21)}</g>
       ${borrissol(-36, -16, 7, 6, 6, 4.5, "url(#gBlanc)", 22)}
-      <g transform="translate(18 52) scale(.9)">${capGos(true, false)}${mariner()}</g>
+      <g transform="translate(18 52) scale(.9)">${capGos(true)}${mariner()}</g>
       ${borrissol(26, -4, 9, 4, 6, 3.5, "url(#gBlanc)", 23)}
     </g>`;
     // Nera porta sempre el seu gorro de mariner; en Nadal, a més, bufanda
@@ -526,7 +527,7 @@
         <path d="M-8 -26 V-4 M8 -26 V-4" stroke="#ebe2d6" stroke-width="1.4" stroke-linecap="round"/>
         ${borrissol(-8.5, -3, 7.5, 4, 4, 4.2, "url(#gBlanc)", 7)}${borrissol(8.5, -3, 7.5, 4, 4, 4.2, "url(#gBlanc)", 8)}
       </g>
-      <g class="cap">${esNadal ? bufandaGos() : ""}${capGos(false, ambCarta)}${acc}</g>
+      <g class="cap">${esNadal ? bufandaGos() : ""}${capGos(false)}${acc}</g>
     </g>`;
   }
 
@@ -580,7 +581,23 @@
 
   const clauObert = "obert-" + iso(hui);
   let jugant = false;
+  // 3D (peluts3d.js): P3 és l'escena; mentre carrega no es pinta res, i si no es pot, es queda el dibuix SVG
+  let P3 = null, mode3d = "no";   // "no" → "carregant" → "si" | "svg"
+  const etiqueta = () => `${E.noms.gat} i ${E.noms.gos} a casa`;
+  const estat3d = () => ({ dorm: D.dormir, menjat: D.menjar, carta: llig(clauObert) ? null : D.dormir ? "terra" : "boca" });
+  function carrega3d(){
+    if (mode3d !== "no") return;
+    mode3d = "carregant";
+    const svg = () => { P3 = null; mode3d = "svg"; dibuixa(); };
+    const script = (src, fn) => { const t = document.createElement("script"); t.src = src; t.onload = fn; t.onerror = svg; document.head.appendChild(t); };
+    script("lib/three-r188b.min.js", () => script("peluts3d.js", () => setTimeout(() => {
+      try { P3 = window.Peluts3D.crea($("dibuix"), { hora, esNit, esDeDia, esNadal, esCumple, esEstiu, esPrimavera, calma, etiqueta: etiqueta(), estat: estat3d(), onToc: mimar, onLent: svg }); } catch(e){ console.error(e); P3 = null; }
+      if (!P3) return svg();
+      mode3d = "si"; P3.arrenca(); dibuixa();
+    }, 30)));
+  }
   function dibuixa(){
+    if (mode3d !== "svg"){ if (P3){ P3.estat(estat3d()); P3.etiqueta(etiqueta()); } pintaCors(); return; }
     const dorm = D.dormir, ambCarta = !llig(clauObert) && !dorm;
     const boles = D.menjar && !dorm ? `<g transform="translate(150 242)"><ellipse rx="15" ry="5" fill="#d9536f"/><ellipse cy="-2.4" rx="11" ry="2.8" fill="#8a5a2b"/></g><g transform="translate(196 244)"><ellipse rx="15" ry="5" fill="#161616"/><ellipse cy="-2.4" rx="11" ry="2.8" fill="#8a5a2b"/></g>` : "";
     const zz = dorm ? `<text class="zz" x="86" y="180" font-size="15">z</text><text class="zz" x="96" y="166" font-size="11" style="animation-delay:1.2s">z</text><text class="zz" x="262" y="180" font-size="15" style="animation-delay:.6s">z</text><text class="zz" x="272" y="166" font-size="11" style="animation-delay:1.8s">z</text>` : "";
@@ -589,8 +606,8 @@
       ${defs()}${habitacio(dorm)}
       ${dorm ? llitet(108, 240) + llitet(246, 242) : ""}
       ${boles}
-      <g transform="translate(108 236)"><g class="pelut" id="gat">${gat(dorm)}</g></g>
-      <g transform="translate(246 238)"><g class="pelut" id="gos">${gos(dorm, ambCarta)}</g></g>
+      <g transform="translate(108 236)"><g class="pelut" id="gat">${gat(dorm, ambCarta)}</g></g>
+      <g transform="translate(246 238)"><g class="pelut" id="gos">${gos(dorm)}</g></g>
       ${cartaTerra}
       ${jugant ? `<g transform="translate(128 240)"><g class="pilota"><circle r="7" fill="#cfe24f"/><path d="M-6 -3 Q0 1 6 -3 M-6 3 Q0 -1 6 3" stroke="#fff" stroke-width="1.2" fill="none"/></g></g>` : ""}
       ${zz}
@@ -601,7 +618,7 @@
     pintaCors();
   }
   function anima(id, classe, ms){
-    const el = $(id); if (!el || calma) return;
+    const el = $(id); if (!el || calma || P3) return;
     el.classList.remove(classe); void el.getBBox(); el.classList.add(classe);
     setTimeout(() => el.classList.remove(classe), ms);
   }
@@ -612,16 +629,22 @@
     $("felicitatText").textContent = n >= 5 ? "Felices del tot! 🥰" : "Felicitat de hui";
   }
   const tb = {};
+  // la cueta de la bombolla apunta al cap de qui parla
+  function cuaBombolla(b, qui){
+    if (!P3 || !b.offsetWidth) return qui === "gat" ? "32%" : "72%";
+    const d = $("dibuix"), x = d.offsetLeft + d.offsetWidth * P3.capX(qui) / 100 - (b.offsetLeft - b.offsetWidth / 2);
+    return Math.max(8, Math.min(92, x / b.offsetWidth * 100)).toFixed(1) + "%";
+  }
   // qui: "gat" | "gos" | undefined → on apunta la cueta de la bombolla
   function diu(id, text, qui){
     const b = $(id); b.textContent = text; b.classList.add("vis");
-    b.style.setProperty("--cua", qui === "gat" ? "32%" : qui === "gos" ? "72%" : "50%");
+    b.style.setProperty("--cua", !qui ? "50%" : cuaBombolla(b, qui));
     b.classList.toggle("sense-cua", id === "bombollaP" && !qui);
     clearTimeout(tb[id]); tb[id] = setTimeout(() => b.classList.remove("vis"), 4600);
   }
   ["bombollaP", "bombolla"].forEach(id => $(id).addEventListener("click", () => $(id).classList.remove("vis")));
   function cors(qui){
-    if (calma) return;
+    if (calma || P3) return;   // en 3D els cors ixen dins de l'escena
     const x = qui === "gat" ? 32 : 72;
     for (let i = 0; i < 3; i++){
       const c = document.createElement("span"); c.className = "cor"; c.textContent = i === 1 ? "💕" : "❤️";
@@ -631,7 +654,7 @@
   }
   function mimar(qui){
     if (D.dormir){ diu("bombollaP", qui === "gat" ? `Shhh... ${E.noms.gat} està dormint 😴` : `Shhh... a descansar 😴💛`, qui); return; }
-    D.mims++; desa(); cors(qui); pintaCors(); anima(qui, "mim", 1150);
+    D.mims++; desa(); cors(qui); pintaCors(); anima(qui, "mim", 1150); if (P3) P3.mim(qui);
     if (esNit) diu("bombollaP", qui === "gat" ? `${E.noms.gat} té sonet... les poses a dormir? 😪` : `Ja és hora de descansar, mama 🌙💛`, qui);
     else diu("bombollaP", nom(tria(qui === "gat" ? FRASES_GAT : FRASES_GOS)), qui);
   }
@@ -641,18 +664,22 @@
       const b = document.createElement("button"); b.type = "button"; b.className = "accio" + (fet ? " fet" : "");
       b.innerHTML = `<span aria-hidden="true">${emoji}</span>`; b.append(text); b.disabled = off; b.onclick = fn; a.appendChild(b);
     };
-    boto("🍽️", D.menjar ? "Ja han menjat" : esMati ? "Donar-los l'esmorzar" : "Donar-los de menjar", D.menjar, D.menjar || D.dormir, () => {
-      if (D.menjar) return;
-      D.menjar = true; desa(); dibuixa(); accions(); anima("gat", "menja", 1850); anima("gos", "menja", 1850);
+    boto("🍽️", D.menjar ? "Ja han menjat" : esMati ? "Donar-los l'esmorzar" : "Donar-los de menjar", D.menjar, D.menjar || D.dormir || jugant, () => {
+      if (D.menjar || jugant) return;
+      D.menjar = true; desa(); dibuixa();
+      const ms = P3 ? P3.menjar() : 0;
+      if (ms){ jugant = true; setTimeout(() => { jugant = false; accions(); }, ms); }
+      accions(); anima("gat", "menja", 1850); anima("gos", "menja", 1850);
       diu("bombollaP", nom(tria(FRASES_MENJAR)));
     });
     const queden = 3 - D.jocs;
     boto("🎾", queden <= 0 ? "Ja han jugat prou" : D.jocs ? `Jugar una altra (${queden})` : "Jugar una estona", false, queden <= 0 || D.dormir, () => {
       if (jugant || D.jocs >= 3) return;
       D.jocs++; desa(); jugant = true; dibuixa(); accions();
+      const ms = P3 && P3.jugar() || 1650;
       anima("gos", "salta", 1300); setTimeout(() => anima("gat", "salta", 1300), 500);
       diu("bombollaP", nom(tria(FRASES_JOC)));
-      setTimeout(() => { jugant = false; dibuixa(); accions(); }, 1650);
+      setTimeout(() => { jugant = false; dibuixa(); accions(); }, ms);
     });
     boto("😴", D.dormir ? "Ja dormen" : esNit ? "Posar-les a dormir" : "A dormir, a la nit", D.dormir, D.dormir || !esNit, () => {
       if (D.dormir) return;
@@ -662,7 +689,7 @@
     if (jugant) a.children[1].disabled = true;
   }
 
-  /* ================= LA CARTA (la porta el gosset) ================= */
+  /* ================= LA CARTA (la porta la gateta) ================= */
   function missatge(o, i){
     if (esDiaMare(o) && DATES_ESPECIALS["dia-mare"]) return {text: DATES_ESPECIALS["dia-mare"], especial:true};
     if (DATES_ESPECIALS[md(o)]) return {text: DATES_ESPECIALS[md(o)], especial:true};
@@ -682,11 +709,11 @@
   function obriCarta(primera){
     if (primera) guarda(clauObert, "1");
     $("carta").hidden = false; actualitzaCarta(); mostraExtres();
-    if (primera) dibuixa();   // el gosset ja no té la carta a la boca
+    if (primera) dibuixa();   // la gateta ja no té la carta a la boca
   }
-  // amb els peluts: la carta la dona el gosset
+  // amb els peluts: la carta la dona la gateta
   $("cartaBoto").onclick = () => {
-    obriCarta(true); diu("bombollaP", `Ací tens la carta de hui 💌`);
+    obriCarta(true); diu("bombollaP", `Ací tens la carta de hui 💌`, "gat");
     $("carta").scrollIntoView({behavior:"smooth", block:"start"});
   };
   // sense peluts: el sobre de sempre
@@ -851,6 +878,7 @@
   function aplicaMode(){
     document.body.classList.toggle("amb-peluts", E.visibles);
     $("pota").hidden = E.visibles;
+    if (E.visibles) carrega3d();   // el 3D només es carrega si es veuen els peluts
   }
   $("amagar").onclick = () => { E.visibles = false; desa(); aplicaMode(); scrollTo({top:0, behavior:"smooth"}); };
   $("pota").onclick = () => {
@@ -864,7 +892,7 @@
     if (D.dormir) return;
     if (esNit) diu("bombollaP", `${E.noms.gat} té sonet 😪 La poses a dormir?`);
     else if (esMati && !D.menjar) diu("bombollaP", `Bon dia! ${E.noms.gat} t'esperava per a esmorzar 🍽️`);
-    else if (!llig(clauObert)) diu("bombollaP", `T'ha arribat una carta 💌`);
+    else if (!llig(clauObert)) diu("bombollaP", `T'ha arribat una carta 💌`, "gat");
   }, 700);
   if (esCumple) setTimeout(confeti, 600);
 
