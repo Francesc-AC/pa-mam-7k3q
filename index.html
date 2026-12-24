@@ -590,11 +590,15 @@
     mode3d = "carregant";
     const svg = () => { P3 = null; mode3d = "svg"; dibuixa(); };
     const script = (src, fn) => { const t = document.createElement("script"); t.src = src; t.onload = fn; t.onerror = svg; document.head.appendChild(t); };
-    script("lib/three-r188b.min.js", () => script("peluts3d.js", () => setTimeout(() => {
-      try { P3 = window.Peluts3D.crea($("dibuix"), { hora, esNit, esDeDia, esNadal, esCumple, esEstiu, esPrimavera, calma, etiqueta: etiqueta(), estat: estat3d(), onToc: mimar, onLent: svg }); } catch(e){ console.error(e); P3 = null; }
+    // si l'iPhone tanca el 3D en segon pla i no el torna: dibuix de reserva i es munta de nou (2 vegades com a molt)
+    let intents = 2;
+    const onPerdut = () => { svg(); if (intents-- > 0) setTimeout(munta, 300); };
+    function munta(){
+      try { P3 = window.Peluts3D.crea($("dibuix"), { hora, esNit, esDeDia, esNadal, esCumple, esEstiu, esPrimavera, calma, etiqueta: etiqueta(), estat: estat3d(), onToc: mimar, onLent: svg, onPerdut }); } catch(e){ console.error(e); P3 = null; }
       if (!P3) return svg();
       mode3d = "si"; P3.arrenca(); dibuixa();
-    }, 30)));
+    }
+    script("lib/three-r188b.min.js", () => script("peluts3d.js", () => setTimeout(munta, 30)));
   }
   function dibuixa(){
     if (mode3d !== "svg"){ if (P3){ P3.estat(estat3d()); P3.etiqueta(etiqueta()); } pintaCors(); return; }
@@ -746,7 +750,8 @@
   }
 
   /* ================= COM ESTÀS HUI ================= */
-  const wa = t => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(t)}`;
+  // «function» i no «const»: si la carta ja està llegida, es crida en obrir l'app, abans d'arribar ací
+  function wa(t){ return `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(t)}`; }
   function mostraEstat(){
     $("estat").hidden = false;
     const cont = $("opcions"), clau = "estat-" + iso(hui);
