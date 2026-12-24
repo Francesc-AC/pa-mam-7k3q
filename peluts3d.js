@@ -612,7 +612,7 @@ window.Peluts3D = (function(){
     if (o.esPrimavera){ if (!o.esCumple){ const f = flor(); f.position.set(-.13, .3, .16); f.rotation.set(-.35, -.3, 0); gat.cap.g.add(f); } const f = flor(); f.position.set(-.27, .24, .23); f.rotation.set(-.2,-.5,0); f.scale.setScalar(1.15); gos.cap.g.add(f); }
 
     /* carta, bols, pilota, llits, cors i zetes */
-    const carta = sobre(), zc = gos.cap.front(0, -.15) + .06; escena.add(carta); carta.visible = false;
+    const carta = sobre(), zc = gat.cap.front(0, -.13) + .05; escena.add(carta); carta.visible = false;
     const bols = { gat: bol("#d9536f"), gos: bol("#1f1d1c") }; bols.gat.position.set(-.45, .025, .84); bols.gos.position.set(.45, .025, .86);
     const llits = { gat: llitet(), gos: llitet() }; for (const k in llits){ llits[k].position.set(LLIT[k].x, .02, LLIT[k].z); escena.add(bols[k], llits[k]); bols[k].visible = llits[k].visible = false; }
     const pilota = new T.Group(); peca(bola(.095, 26), mat("#cfe24f"), pilota); for (const s of [-1,1]){ const c = peca(new T.TorusGeometry(.075, .006, 6, 34), mat("#fff"), pilota, s*.06, 0, 0, false); c.rotation.y = Math.PI/2; } escena.add(pilota); pilota.visible = false;
@@ -637,11 +637,11 @@ window.Peluts3D = (function(){
 
     // deixa-ho tot net abans de començar una acció nova
     function neteja(){ buida(); pilota.visible = false; for (let i = pop.length - 1; i >= 0; i--) if (pop[i].ob === pilota) pop.splice(i, 1); for (const p of tots){ p.segueix = false; p.mastega = 0; p.va({pLx:0,pLy:0,pLz:0,pRx:0,pRy:0,pRz:0,ore:0}); } }
-    // Nera porta la carta a la boca; per a menjar i jugar la deixa a terra un moment
+    // Nala porta la carta a la boca; per a menjar i jugar la deixa a terra un moment
     function posaCarta(lloc){ carta.visible = true; carta.scale.setScalar(1);
-      if (lloc === "boca"){ gos.cap.g.add(carta); carta.position.set(.01, -.2, zc + .07); carta.rotation.set(-.12, 0, -.1); }
+      if (lloc === "boca"){ gat.cap.g.add(carta); carta.position.set(.01, -.2, zc + .05); carta.rotation.set(-.12, 0, -.1); }
       else { escena.attach(carta); carta.position.set(.02, .045, 1.04); carta.rotation.set(-Math.PI/2, 0, .22); carta.scale.setScalar(1.1); } }
-    const deixaCarta = s => { if (estat.carta !== "boca") return; posaCarta("terra"); en(s, () => { if (estat.carta === "boca" && !estat.dorm){ posaCarta("boca"); gos.S.boca.d = 0; } }); };
+    const deixaCarta = s => { if (estat.carta !== "boca") return; posaCarta("terra"); en(s, () => { if (estat.carta === "boca" && !estat.dorm){ posaCarta("boca"); gat.S.boca.d = 0; } }); };
     function menjar(){
       if (estat.dorm) return 0;
       if (calma){ for (const k in bols) mostra(bols[k], true, true); pinta(); return 0; }
@@ -689,7 +689,7 @@ window.Peluts3D = (function(){
       if (calma) ja = true;
       if (e.menjat !== undefined && ja && e.menjat && !e.dorm){ mostra(bols.gat, true, true); mostra(bols.gos, true, true); for (const k in bols) bols[k].userData.pinso.scale.setScalar(.45); }
       if (e.dorm && !estat.dorm){ neteja(); ocupat = false; if (ja){ buidaBols(true); mostra(llits.gat, true, true); mostra(llits.gos, true, true); foscor = 1; } else { buidaBols(); mostra(llits.gat, true); mostra(llits.gos, true); } foscorD = 1; gita(gat, ja); gita(gos, ja); }
-      if (e.carta !== estat.carta){ if (!e.carta && estat.carta && !ja){ cartaVol = {t:0, p:carta.getWorldPosition(V()), q:carta.getWorldQuaternion(new T.Quaternion())}; escena.attach(carta); if (!e.dorm){ gos.colp("capP", -4); gos.remena = 2; } }
+      if (e.carta !== estat.carta){ if (!e.carta && estat.carta && !ja){ cartaVol = {t:0, p:carta.getWorldPosition(V()), q:carta.getWorldQuaternion(new T.Quaternion())}; escena.attach(carta); if (!e.dorm){ gat.colp("capP", -4); gat.remena = 2; } }
         else if (e.carta) posaCarta(e.carta);
         else carta.visible = false; }
       estat = Object.assign({}, estat, e); if (calma && W){ for (let i = 0; i < 90; i++) pas(1/60); pinta(); }
@@ -701,7 +701,7 @@ window.Peluts3D = (function(){
       gat: [
         () => { gat.va({capY:-gat.gir + atzar(-.6,.9), capP:atzar(-.15,.1)}); en(atzar(1.4,2.4), () => lliure(gat) && calmaCap(gat)); },
         () => { gat.mira(gos.capMon(), .9); en(1.8, () => lliure(gat) && calmaCap(gat)); },
-        () => { gat.va({pLx:-.1, pLy:.52, pLz:.12, capP:.32, capY:.12, capR:.16}); for (let i = 0; i < 4; i++) en(.55 + i*.42, () => { if (!lliure(gat)) return; gat.va({capP:.46, pLy:.56}); gat.S.boca.d = .28; gat.content = .5; en(.2, () => { if (lliure(gat)) gat.va({capP:.3, pLy:.52}); gat.S.boca.d = 0; }); }); en(2.5, () => { gat.va({pLx:0,pLy:0,pLz:0}); if (lliure(gat)) calmaCap(gat); }); },   // es llava la pateta
+        () => { if (estat.carta === "boca") return; gat.va({pLx:-.1, pLy:.52, pLz:.12, capP:.32, capY:.12, capR:.16}); for (let i = 0; i < 4; i++) en(.55 + i*.42, () => { if (!lliure(gat)) return; gat.va({capP:.46, pLy:.56}); gat.S.boca.d = .28; gat.content = .5; en(.2, () => { if (lliure(gat)) gat.va({capP:.3, pLy:.52}); gat.S.boca.d = 0; }); }); en(2.5, () => { gat.va({pLx:0,pLy:0,pLz:0}); if (lliure(gat)) calmaCap(gat); }); },   // es llava la pateta
         () => { gat.colp("ore", 9); en(.3, () => gat.colp("ore", 6)); }, () => { gat.content = .55; gat.va({capR:.14}); en(1.2, () => lliure(gat) && calmaCap(gat)); } ],
       gos: [
         () => { gos.va({capR:atzar(0,1) < .5 ? .3 : -.3, capY:-gos.gir}); gos.S.boca.d = 0; en(1.5, () => { if (lliure(gos)){ calmaCap(gos); gos.S.boca.d = .32; } }); },
@@ -766,7 +766,7 @@ window.Peluts3D = (function(){
     llenc.addEventListener("webglcontextlost", e => { e.preventDefault(); dormit = true; revisa(); }); llenc.addEventListener("webglcontextrestored", () => { dormit = false; mida(); revisa(); });
 
     posaEstat(o.estat || {}, true); tots.forEach(p => { if (!estat.dorm){ seu(p); calmaCap(p); p.ja(); } });
-    if (estat.carta === "boca") gos.S.boca.d = gos.S.boca.v = 0;
+    if (estat.carta === "boca") gat.S.boca.d = gat.S.boca.v = 0;
     for (let i = 0; i < 30; i++) pas(1/60); mida(); pinta();
 
     return {

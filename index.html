@@ -433,7 +433,7 @@
       <path d="M0 -64.2 v1.6 M0 -62.6 q-2.6 2.6 -5.4 .8 M0 -62.6 q2.6 2.6 5.4 .8" stroke="${G.ratlla}" stroke-width="1.2" fill="none" stroke-linecap="round"/>
       <path d="M-8 -64 L-28 -67 M-8 -62 L-27 -58 M8 -64 L28 -67 M8 -62 L27 -58" stroke="#c9c1b6" stroke-width=".9" stroke-linecap="round"/>`;
   }
-  function gat(dorm){
+  function gat(dorm, ambCarta){
     if (dorm) return `<g class="dorm">
       <ellipse cx="0" cy="2" rx="44" ry="7" fill="url(#gOmbra)"/>
       <path d="M30 -6 C44 -4 42 8 24 6 C10 5 -10 6 -26 3" stroke="${G.pell}" stroke-width="9" fill="none" stroke-linecap="round"/>
@@ -447,6 +447,7 @@
     else if (esNadal) acc += `<path d="M-19 -60 Q0 -52 19 -60 L19 -53 Q0 -45 -19 -53 Z" fill="#c8303a"/><path d="M8 -54 l3 17 l7 -1 l-3 -17 Z" fill="#c8303a"/><path d="M11 -40 l7 -1 M10.5 -43 l7 -1" stroke="#fff" stroke-width="1.2" opacity=".7"/>`;
     if (esEstiu && esDeDia) acc += ulleres(-78, 14);
     if (esPrimavera && !esCumple) acc += flor(-19, -100);
+    if (ambCarta) acc += `<g transform="translate(2 -56) rotate(-8)"><rect x="-13" y="-7" width="26" height="17" rx="2" fill="#fff" stroke="#161616" stroke-width="1.3"/><path d="M-13 -7 L0 3.5 L13 -7" stroke="#161616" stroke-width="1.3" fill="none"/><circle cx="0" cy="3" r="2.8" fill="#d9536f"/></g>`;
     return `<g>
       <ellipse cx="0" cy="1" rx="34" ry="6" fill="url(#gOmbra)"/>
       <g class="cua"><path d="M20 -8 C42 -12 46 -40 34 -58 C31 -63 26 -62 27 -56" stroke="${G.pell}" stroke-width="9" fill="none" stroke-linecap="round"/>
@@ -489,14 +490,12 @@
   function llacet(x, y){
     return `<g transform="translate(${x} ${y})"><path d="M0 0 L-10 -6 Q-12 0 -10 6 Z M0 0 L10 -6 Q12 0 10 6 Z" fill="#d9536f"/><circle r="3" fill="#a8304a"/></g>`;
   }
-  function capGos(dorm, ambCarta){
+  function capGos(dorm){
     const ulls = dorm
       ? `<path d="M-14 -81 q4.5 3.6 9 0 M5 -81 q4.5 3.6 9 0" stroke="#2c2424" stroke-width="2" fill="none" stroke-linecap="round"/>`
       : `<g class="ulls"><circle cx="-9.5" cy="-82" r="4.6" fill="#1b1616"/><circle cx="9.5" cy="-82" r="4.6" fill="#1b1616"/>
           <circle cx="-8" cy="-83.6" r="1.5" fill="#fff"/><circle cx="11" cy="-83.6" r="1.5" fill="#fff"/><circle cx="-10.6" cy="-80.6" r=".7" fill="#fff" opacity=".7"/><circle cx="8.4" cy="-80.6" r=".7" fill="#fff" opacity=".7"/></g>`;
-    const boca = ambCarta
-      ? `<g transform="translate(3 -64) rotate(-8)"><rect x="-13" y="-7" width="26" height="17" rx="2" fill="#fff" stroke="#161616" stroke-width="1.3"/><path d="M-13 -7 L0 3.5 L13 -7" stroke="#161616" stroke-width="1.3" fill="none"/><circle cx="0" cy="3" r="2.8" fill="#d9536f"/></g>`
-      : dorm ? `<path d="M-3 -68 q3 2 6 0" stroke="#3a3030" stroke-width="1.3" fill="none" stroke-linecap="round"/>`
+    const boca = dorm ? `<path d="M-3 -68 q3 2 6 0" stroke="#3a3030" stroke-width="1.3" fill="none" stroke-linecap="round"/>`
       : `<path d="M0 -70.5 v2.4 M0 -68.1 q-3.6 3.2 -7 .4 M0 -68.1 q3.6 3.2 7 .4" stroke="#3a3030" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M-3 -66.6 Q0 -58.5 3 -66.6 Z" fill="#e8899b"/>`;
     return `
       ${borrissol(-25, -70, 9, 17, 7, 6, "url(#gCrema)", 11)}${borrissol(25, -70, 9, 17, 7, 6, "url(#gCrema)", 12)}
@@ -507,12 +506,12 @@
       <ellipse cx="0" cy="-73.5" rx="5.4" ry="4.1" fill="#1d1717"/><ellipse cx="-1.6" cy="-74.8" rx="1.6" ry=".95" fill="#7a6d6d"/>
       ${boca}`;
   }
-  function gos(dorm, ambCarta){
+  function gos(dorm){
     if (dorm) return `<g class="dorm">
       <ellipse cx="0" cy="2" rx="46" ry="7" fill="url(#gOmbra)"/>
       <g class="cos">${borrissol(-4, -15, 32, 14, 14, 8, "url(#gBlanc)", 21)}</g>
       ${borrissol(-36, -16, 7, 6, 6, 4.5, "url(#gBlanc)", 22)}
-      <g transform="translate(18 52) scale(.9)">${capGos(true, false)}${mariner()}</g>
+      <g transform="translate(18 52) scale(.9)">${capGos(true)}${mariner()}</g>
       ${borrissol(26, -4, 9, 4, 6, 3.5, "url(#gBlanc)", 23)}
     </g>`;
     // Nera porta sempre el seu gorro de mariner; en Nadal, a més, bufanda
@@ -528,7 +527,7 @@
         <path d="M-8 -26 V-4 M8 -26 V-4" stroke="#ebe2d6" stroke-width="1.4" stroke-linecap="round"/>
         ${borrissol(-8.5, -3, 7.5, 4, 4, 4.2, "url(#gBlanc)", 7)}${borrissol(8.5, -3, 7.5, 4, 4, 4.2, "url(#gBlanc)", 8)}
       </g>
-      <g class="cap">${esNadal ? bufandaGos() : ""}${capGos(false, ambCarta)}${acc}</g>
+      <g class="cap">${esNadal ? bufandaGos() : ""}${capGos(false)}${acc}</g>
     </g>`;
   }
 
@@ -607,8 +606,8 @@
       ${defs()}${habitacio(dorm)}
       ${dorm ? llitet(108, 240) + llitet(246, 242) : ""}
       ${boles}
-      <g transform="translate(108 236)"><g class="pelut" id="gat">${gat(dorm)}</g></g>
-      <g transform="translate(246 238)"><g class="pelut" id="gos">${gos(dorm, ambCarta)}</g></g>
+      <g transform="translate(108 236)"><g class="pelut" id="gat">${gat(dorm, ambCarta)}</g></g>
+      <g transform="translate(246 238)"><g class="pelut" id="gos">${gos(dorm)}</g></g>
       ${cartaTerra}
       ${jugant ? `<g transform="translate(128 240)"><g class="pilota"><circle r="7" fill="#cfe24f"/><path d="M-6 -3 Q0 1 6 -3 M-6 3 Q0 -1 6 3" stroke="#fff" stroke-width="1.2" fill="none"/></g></g>` : ""}
       ${zz}
@@ -690,7 +689,7 @@
     if (jugant) a.children[1].disabled = true;
   }
 
-  /* ================= LA CARTA (la porta el gosset) ================= */
+  /* ================= LA CARTA (la porta la gateta) ================= */
   function missatge(o, i){
     if (esDiaMare(o) && DATES_ESPECIALS["dia-mare"]) return {text: DATES_ESPECIALS["dia-mare"], especial:true};
     if (DATES_ESPECIALS[md(o)]) return {text: DATES_ESPECIALS[md(o)], especial:true};
@@ -710,11 +709,11 @@
   function obriCarta(primera){
     if (primera) guarda(clauObert, "1");
     $("carta").hidden = false; actualitzaCarta(); mostraExtres();
-    if (primera) dibuixa();   // el gosset ja no té la carta a la boca
+    if (primera) dibuixa();   // la gateta ja no té la carta a la boca
   }
-  // amb els peluts: la carta la dona el gosset
+  // amb els peluts: la carta la dona la gateta
   $("cartaBoto").onclick = () => {
-    obriCarta(true); diu("bombollaP", `Ací tens la carta de hui 💌`);
+    obriCarta(true); diu("bombollaP", `Ací tens la carta de hui 💌`, "gat");
     $("carta").scrollIntoView({behavior:"smooth", block:"start"});
   };
   // sense peluts: el sobre de sempre
@@ -893,7 +892,7 @@
     if (D.dormir) return;
     if (esNit) diu("bombollaP", `${E.noms.gat} té sonet 😪 La poses a dormir?`);
     else if (esMati && !D.menjar) diu("bombollaP", `Bon dia! ${E.noms.gat} t'esperava per a esmorzar 🍽️`);
-    else if (!llig(clauObert)) diu("bombollaP", `T'ha arribat una carta 💌`);
+    else if (!llig(clauObert)) diu("bombollaP", `T'ha arribat una carta 💌`, "gat");
   }, 700);
   if (esCumple) setTimeout(confeti, 600);
 

@@ -1,7 +1,7 @@
 # Per a tu · versión a medida de mamá (con Els peluts)
 
 **Dos formas de verla:**
-- **Con los peluts** (así se abre la primera vez): arriba salen el gato y el perro, con los botones de desayuno, jugar y dormir. La carta del día se la da el perro. El roser queda más abajo.
+- **Con los peluts** (así se abre la primera vez): arriba salen el gato y el perro, con los botones de desayuno, jugar y dormir. La carta del día se la da la gata. El roser queda más abajo.
 - **Sin los peluts**: si pulsa «🙈 Amagar els peluts», todo queda como la versión de antes. El roser va arriba y la carta sale del sobre. Abajo a la derecha aparece una patita 🐾 para volver a sacarlos.
 
 La app recuerda la forma que eligió la última vez.
@@ -55,3 +55,6 @@ Probar: `?dia=2026-12-25&hora=9`, `?dia=2026-12-25&hora=22`, `?dia=2027-07-21&ho
 - Movimientos más suaves: arrancan y frenan poco a poco, nunca se quedan congeladas y comer, jugar y dormir van con más calma.
 - La escena es mucho más ligera para el móvil. Si no llega a buen ritmo, ajusta la calidad sola.
 - Si ya habías subido la v5: sube todo otra vez. `lib/three-r188.min.js` ya no se usa (ahora es `lib/three-r188b.min.js`) y puedes borrarlo.
+
+## Cambios de la v6.1
+- La carta la lleva Nala en la boca (antes la llevaba Nera), en el 3D y en el dibujo de reserva.
