@@ -62,3 +62,9 @@ Probar: `?dia=2026-12-25&hora=9`, `?dia=2026-12-25&hora=22`, `?dia=2027-07-21&ho
 ## Cambios de la v6.2
 - Arreglado: con el WhatsApp puesto, al volver a abrir la app después de leer la carta no salían los peluts ni el roser.
 - Si el iPhone cierra el 3D en segundo plano, al volver sale el dibujo de reserva y el 3D se monta otra vez solo.
+
+## Cambios de la v7 (los juegos de mamá)
+- Nueva tarjeta «Els teus jocs» debajo de la carta, con tres juegos según su encuesta: **Unir-ne tres**, **Encaixar blocs** y **Sopa de lletres**. Todos tienen niveles sin final, empiezan fáciles y se complican. No hay reloj ni anuncios, y nunca se pierde: si se atasca, Nala da pistas, regala movimientos o hace sitio.
+- El progreso se guarda solo, también a mitad de nivel. Los sonidos son flojitos y se quitan con la campana 🔔.
+- Nala acompaña en los juegos. Nera solo aparece con consejos de recuerdo («Nera et recomana descansar...») y con su gorro de marinero como ficha.
+- Archivos nuevos: `jocs.js`, `jocs.css` y `jocs-paraules.js`. En este último se pueden cambiar las palabras de la sopa y las frases. `missatges.js` no ha cambiado.

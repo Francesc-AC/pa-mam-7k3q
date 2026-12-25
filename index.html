@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Per a tu</title>
-<meta name="claude:search" content="Una app personal de cartas diarias en valencià, amb una gateta i una gosseta en 3D que es poden alimentar, fer jugar i fer dormir, un roser que creix i una habitació en 3D. Cada dia mostra una carta nova, una salutació segons l hora i un compte enrere.">
+<meta name="claude:search" content="Una app personal de cartas diarias en valencià, amb una gateta i una gosseta en 3D que es poden alimentar, fer jugar i fer dormir, un roser que creix i una habitació en 3D, i tres jocs tranquils: unir-ne tres, encaixar blocs i sopa de lletres. Cada dia mostra una carta nova, una salutació segons l hora i un compte enrere.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -16,6 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="jocs.css">
 <style>
   :root{--fons:#faf7f3; --paper:#fff; --tinta:#161616; --suau:#6f6a66; --linia:#ebe5df; --rosa:#d9536f; --rosa-fosc:#a8304a; --rosa-clar:#fbe7ec; --nit:#eeeaf6}
   *{box-sizing:border-box; margin:0; padding:0}
@@ -161,7 +162,7 @@
 
   /* ordre de la pàgina: sense peluts, el roser va dalt com sempre */
   main > *{order:20}
-  #avis{order:0} header{order:1} #nit{order:2} #roser{order:3} #sobreZona{order:4} #carta{order:6} #rasca{order:7} #estat{order:8} #arxiu{order:10} footer{order:11}
+  #avis{order:0} header{order:1} #nit{order:2} #roser{order:3} #sobreZona{order:4} #carta{order:6} #rasca{order:7} #estat{order:8} #jocs{order:9} #arxiu{order:10} footer{order:11}
   body:not(.amb-peluts) #escena, body:not(.amb-peluts) #accions, body:not(.amb-peluts) #amagar, body:not(.amb-peluts) #cartaBoto,
   body:not(.amb-peluts) #junts, body:not(.amb-peluts) #canviaNoms, body:not(.amb-peluts) .roser h2{display:none}
   body:not(.amb-peluts) #planta svg{max-width:300px}
@@ -228,6 +229,12 @@
     </div>
   </section>
 
+  <section class="targeta" id="jocs" hidden>
+    <h2>Els teus jocs 🧶</h2>
+    <div class="jocs-llista" id="jocsLlista"></div>
+    <p class="jocs-peu">Sense rellotge i sense anuncis 💛</p>
+  </section>
+
   <section class="targeta roser" id="roser" aria-label="El teu roser">
     <div class="bombolla" id="bombolla" role="status"></div>
     <h2>El teu roser 🌹</h2>
@@ -259,6 +266,8 @@
 </div>
 
 <script src="missatges.js"></script>
+<script src="jocs-paraules.js"></script>
+<script src="jocs.js"></script>
 <script>
 (function(){
   "use strict";
@@ -909,9 +918,24 @@
      (o ha canviat el moment del dia), es recarrega perquè tot estiga al dia. */
   const moment = () => { const n = new Date(), h = n.getHours(); return `${n.toDateString()}|${h >= 21 || h < 5 ? "n" : h >= 20 ? "v" : h >= 13 ? "t" : "m"}`; };
   const momentInici = moment();
+  const jugantJocs = () => !!(window.Jocs && Jocs.obert);
   if (!params.has("dia") && !params.has("hora")) document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && moment() !== momentInici && $("velo").hidden) location.reload();
+    if (document.visibilityState === "visible" && moment() !== momentInici && $("velo").hidden && !jugantJocs()) location.reload();
   });
+
+  /* ================= ELS JOCS (jocs.js) ================= */
+  // mentre juga, la pàgina s'amaga (i així el 3D descansa); en tornar, queda on estava.
+  // Si hi haguera cap problema amb els jocs, la resta de l'app funciona igual.
+  let dalt = 0;
+  try {
+    Jocs.munta({ menu: $("jocsLlista"), capGat: capGat(false), mariner: mariner(), nom, guarda, llig, calma,
+      enObrir: () => { dalt = scrollY; document.querySelector("main").hidden = true; $("pota").style.visibility = "hidden"; },
+      enTancar: () => {
+        if (!params.has("dia") && !params.has("hora") && moment() !== momentInici) return location.reload();
+        document.querySelector("main").hidden = false; $("pota").style.visibility = ""; scrollTo(0, dalt);
+      } });
+    $("jocs").hidden = false;
+  } catch(e){ console.error(e); }
 })();
 </script>
 </body>

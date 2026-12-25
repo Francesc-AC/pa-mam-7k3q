@@ -1,0 +1,94 @@
+/* Els jocs. Usa els colors de l'app (variables de index.html) */
+.jocs-llista{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+.jocs-llista button{background:var(--fons); border:1px solid var(--linia); border-radius:18px; padding:12px 4px 10px; cursor:pointer; font-size:.82rem; font-weight:700; line-height:1.25; display:flex; flex-direction:column; align-items:center; gap:6px}
+.jocs-llista svg{width:54px; height:54px; display:block}
+.jocs-llista small{font-size:.76rem; font-weight:600; color:var(--rosa-fosc)}
+.jocs-peu{text-align:center; font-size:.86rem; color:var(--suau); margin-top:10px}
+
+.joc{--costat:min(calc(100vw - 24px), 440px); position:fixed; inset:0; z-index:35; background:var(--fons); display:flex; flex-direction:column; align-items:center; gap:10px; overflow:hidden auto;
+  padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 12px); -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; overscroll-behavior:none}
+.joc > *{flex:none}
+.joc button{touch-action:manipulation}
+.j-cap{width:var(--costat); display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:8px}
+.j-cap h2{margin:0; font-size:1.02rem; line-height:1.2}
+.j-cap h2 small{display:block; font-size:.82rem; font-weight:600; color:var(--rosa-fosc)}
+.j-cap h2:focus{outline:none}
+.j-rodo{min-width:44px; height:44px; border-radius:999px; border:1px solid var(--linia); background:var(--paper); font-weight:700; font-size:.88rem; padding:0 12px; cursor:pointer}
+.j-dalt{width:var(--costat); display:flex; align-items:center; gap:8px; min-height:62px}
+.j-cara{width:62px; height:58px; flex:none}
+.j-cara.content{animation:jcontent .7s ease}
+@keyframes jcontent{0%,100%{transform:none}35%{transform:translateY(-7px) rotate(-5deg)}70%{transform:translateY(0) rotate(4deg)}}
+.j-diu{flex:1; background:var(--tinta); color:#fff; border-radius:14px; padding:9px 13px; font-size:.9rem; font-weight:500; line-height:1.35; position:relative}
+.j-diu::before{content:""; position:absolute; left:-7px; top:50%; transform:translateY(-50%); border:7px solid transparent; border-right-color:var(--tinta); border-left:0}
+.j-metes{width:var(--costat); display:flex; flex-wrap:wrap; justify-content:center; gap:6px; min-height:36px}
+.j-meta{display:flex; align-items:center; gap:5px; background:var(--paper); border:1px solid var(--linia); border-radius:999px; padding:4px 11px; font-size:.9rem; font-weight:700; min-height:36px}
+.j-meta svg{width:26px; height:26px}
+.j-meta.fet{background:var(--rosa-clar); border-color:var(--rosa)}
+.j-baix{display:flex; justify-content:center; gap:8px; margin-top:auto; padding-top:4px}
+.j-baix button{border:1px solid var(--linia); background:var(--paper); border-radius:999px; padding:11px 18px; min-height:44px; font-weight:700; font-size:.92rem; cursor:pointer}
+.j-baix button:disabled{opacity:.45}
+.j-velo{position:fixed; inset:0; background:rgba(22,22,22,.45); display:grid; place-items:center; padding:20px; z-index:3}
+.j-panell{background:var(--paper); border-radius:24px; padding:22px; width:min(100%,360px); text-align:center; animation:fade .4s ease both}
+.j-panell svg{width:110px; height:100px}
+.j-panell h3{font-size:1.3rem; font-weight:800; margin-top:4px}
+.j-panell p{font-size:1rem; line-height:1.45; margin-top:8px}
+.j-panell .boto{margin-top:16px; background:var(--rosa-fosc); color:#fff}
+.j-panell .enllac{margin-top:8px; padding:10px; font-size:.92rem}
+
+/* unir-ne tres */
+.t-tauler{position:relative; width:min(var(--costat), max(238px, calc((100dvh - 262px) * .875))); aspect-ratio:7/8; touch-action:none; border-radius:18px; background:var(--paper); border:1px solid var(--linia); box-shadow:0 6px 24px rgba(22,22,22,.05); overflow:hidden}
+.t-casella{position:absolute; width:14.2857%; height:12.5%; padding:2px}
+.t-casella::before{content:""; display:block; height:100%; border-radius:10px; background:var(--fons)}
+.t-casella.manta::before{background:repeating-linear-gradient(45deg,#f3bcc8 0 6px,#f9dbe2 6px 12px); box-shadow:inset 0 0 0 1.5px #d9839a}
+.t-fitxa{position:absolute; left:0; top:0; width:14.2857%; height:12.5%; transition:transform .24s cubic-bezier(.3,.7,.4,1); cursor:pointer; will-change:transform}
+.t-fitxa.cau{transition-duration:.34s}
+.t-fitxa.sense{transition:none}
+.t-dins{position:absolute; inset:6%; transition:transform .22s ease, opacity .22s ease}
+.t-dins svg{width:100%; height:100%; display:block}
+.t-fitxa.fora .t-dins{transform:scale(.2); opacity:0}
+.t-fitxa.triada .t-dins{transform:scale(1.12)}
+.t-fitxa.triada::before, .t-fitxa.pista::before{content:""; position:absolute; inset:3px; border-radius:10px; box-shadow:0 0 0 2.5px var(--rosa)}
+.t-fitxa.pista .t-dins{animation:jpista .9s ease-in-out infinite}
+@keyframes jpista{0%,100%{transform:scale(1)}50%{transform:scale(1.13)}}
+
+/* blocs */
+.b-tauler{position:relative; width:min(var(--costat), max(236px, calc(100dvh - 366px))); aspect-ratio:1; display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); grid-template-rows:repeat(8,minmax(0,1fr)); gap:2px; padding:5px; border-radius:16px; background:#e9e1d9; touch-action:none}
+.b-c{min-width:0; min-height:0; overflow:hidden; border-radius:5px; background:var(--paper); position:relative}
+.b-ple{background:var(--c); box-shadow:inset 0 -3px 0 rgba(0,0,0,.16), inset 0 2px 0 rgba(255,255,255,.28); border-radius:6px; display:grid; place-items:center}
+.b-ple svg{width:62%; height:62%; opacity:.5}
+.b-ombra{background:color-mix(in srgb, var(--c) 38%, #fff)}
+.b-pista{box-shadow:inset 0 0 0 2.5px var(--rosa); animation:jbat 1s ease-in-out infinite}
+@keyframes jbat{50%{background:var(--rosa-clar)}}
+.b-fila{box-shadow:inset 0 0 0 2px #fff, 0 0 0 1.5px var(--rosa)}
+.b-fora{animation:bfora .38s ease both}
+@keyframes bfora{to{transform:scale(.1); opacity:0}}
+.b-safata{width:var(--costat); display:grid; grid-template-columns:repeat(3,1fr); gap:8px; height:112px}
+.b-lloc{background:var(--paper); border:1px solid var(--linia); border-radius:16px; display:grid; place-items:center; touch-action:none; cursor:grab}
+.b-lloc.pista{border-color:var(--rosa); box-shadow:0 0 0 2px var(--rosa)}
+.b-lloc.no .b-peca{opacity:.35}
+.b-peca{display:grid; gap:2px; pointer-events:none}
+.b-vol{position:fixed; left:0; top:0; z-index:2; pointer-events:none}
+
+/* sopa de lletres */
+.s-tauler{position:relative; width:min(var(--costat), max(238px, calc(100dvh - 330px))); aspect-ratio:1; border-radius:18px; background:var(--paper); border:1px solid var(--linia); box-shadow:0 6px 24px rgba(22,22,22,.05); touch-action:none; cursor:pointer}
+.s-tauler svg{position:absolute; inset:0; width:100%; height:100%}
+.s-lletres{position:absolute; inset:0; display:grid}
+.s-lletres span{display:grid; place-items:center; font-weight:700; font-size:calc(min(var(--costat), 100dvh - 330px) / var(--n) * .5); pointer-events:none}
+.s-lletres span.pista{color:var(--rosa-fosc); animation:jpista .9s ease-in-out infinite}
+.s-llista{width:var(--costat); display:flex; flex-wrap:wrap; justify-content:center; gap:6px}
+.s-llista span{background:var(--paper); border:1px solid var(--linia); border-radius:999px; padding:5px 12px; font-size:.86rem; font-weight:700; letter-spacing:.02em}
+.s-llista span.fet{background:var(--c); border-color:transparent; text-decoration:line-through; text-decoration-thickness:2px}
+
+/* mòbils baixets (o Safari amb les barres) */
+@media (max-height:620px){
+  .joc{gap:6px; padding-top:calc(env(safe-area-inset-top) + 6px); padding-bottom:calc(env(safe-area-inset-bottom) + 6px)}
+  .j-dalt{min-height:46px} .j-cara{width:48px; height:45px} .j-diu{font-size:.82rem; padding:6px 11px; line-height:1.3}
+  .j-meta{min-height:30px; padding:2px 10px; font-size:.84rem} .j-metes{min-height:30px} .j-meta svg{width:22px; height:22px}
+  .b-safata{height:88px} .j-baix{padding-top:0}
+  .t-tauler{width:min(var(--costat), max(238px, calc((100dvh - 214px) * .875)))}
+  .b-tauler{width:min(var(--costat), max(236px, calc(100dvh - 306px)))}
+  .s-tauler{width:min(var(--costat), max(238px, calc(100dvh - 276px)))}
+  .s-llista{gap:4px} .s-llista span{padding:3px 9px; font-size:.78rem}
+}
+
+@media (prefers-reduced-motion: reduce){ .joc *{animation:none !important; transition:none !important} }
