@@ -394,7 +394,7 @@ window.Jocs = (function(){
       jo.metes.innerHTML = `<span class="j-meta">${usa("jBlocs")}${E.falten === 1 ? "Falta 1 línia" : `Falten ${E.falten} línies`}</span>`;
     };
     function dibuixPeca(q, mida){ const d = el("div", "b-peca"); d.style.gridTemplateColumns = `repeat(${q.p[0].length},${mida}px)`; d.style.gridAutoRows = mida + "px"; q.p.forEach(l => l.forEach(v => { const c = el("div", v ? "b-ple" : "", v ? POTA : ""); c.style.setProperty("--c", COLORS[q.c]); d.appendChild(c); })); return d; }
-    function pintaSafata(){ safata.replaceChildren(...E.peces.map((q, i) => { const l = el("div", "b-lloc"); if (q){ l.appendChild(dibuixPeca(q, 18)); l.classList.toggle("no", !BL.llocs(E.t, q.p).length); l.addEventListener("pointerdown", e => agafa(e, i, l)); } return l; })); }
+    function pintaSafata(){ safata.replaceChildren(...E.peces.map((q, i) => { const l = el("div", "b-lloc"); if (q){ l.appendChild(dibuixPeca(q, innerHeight <= 620 ? 14 : 18)); l.classList.toggle("no", !BL.llocs(E.t, q.p).length); l.addEventListener("pointerdown", e => agafa(e, i, l)); } return l; })); }
     const netejaMarques = () => cel.forEach((c, i) => { c.classList.remove("b-ombra", "b-pista", "b-fila"); if (!E.t[i]) c.style.removeProperty("--c"); });
     const midaCel = () => { const a = cel[0].getBoundingClientRect(), b = cel[1].getBoundingClientRect(); return { a, pas:b.left - a.left }; };
     function agafa(e, i, lloc){
