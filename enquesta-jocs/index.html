@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ca-valencia">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Enquesta d'usuaris · Jocs</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f5f6fb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--fons:#f5f6fb; --targeta:#fff; --text:#1d2033; --suau:#6b7088; --linia:#e3e5ef; --accent:#4f5bd5; --accent-suau:#eceefe}
+  *{box-sizing:border-box; margin:0; padding:0}
+  [hidden]{display:none !important}
+  body{font-family:Inter, system-ui, -apple-system, sans-serif; background:var(--fons); color:var(--text); -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent}
+  button, input{font:inherit; color:inherit}
+  main{max-width:520px; margin:0 auto; padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 110px)}
+  .cap{display:flex; align-items:center; gap:10px; font-size:.78rem; color:var(--suau); letter-spacing:.02em}
+  .logo{width:30px; height:30px; border-radius:9px; background:var(--accent); color:#fff; display:grid; place-items:center; font-weight:700; font-size:.8rem}
+  .barra{height:6px; background:var(--linia); border-radius:9px; margin:16px 0 22px; overflow:hidden}
+  .barra i{display:block; height:100%; width:0; background:var(--accent); border-radius:9px; transition:width .4s ease}
+  h1{font-size:1.6rem; line-height:1.2; letter-spacing:-.01em}
+  h2{font-size:1.35rem; line-height:1.25; margin-bottom:4px}
+  .sub{color:var(--suau); font-size:.92rem; margin-bottom:18px}
+  .intro{background:var(--targeta); border:1px solid var(--linia); border-radius:18px; padding:20px; margin-top:16px; line-height:1.55}
+  .intro p + p{margin-top:10px}
+  .intro .signa{font-weight:600}
+  .preg{background:var(--targeta); border:1px solid var(--linia); border-radius:18px; padding:18px; margin-bottom:14px}
+  .preg h3{font-size:1rem; font-weight:600; line-height:1.35; margin-bottom:4px}
+  .preg .nota{font-size:.8rem; color:var(--suau); margin-bottom:10px}
+  .preg h3 + .ops, .preg h3 + input{margin-top:10px}
+  .ops{display:flex; flex-wrap:wrap; gap:8px}
+  .op{border:1.5px solid var(--linia); background:#fff; border-radius:999px; padding:10px 14px; font-size:.92rem; text-align:left; cursor:pointer; transition:background .15s, border-color .15s, transform .15s}
+  .op.si, .joc.si{background:var(--accent-suau); border-color:var(--accent)}
+  .op.si{color:var(--accent); font-weight:600}
+  .op:active, .joc:active{transform:scale(.98)}
+  .jocs{display:flex; flex-direction:column; gap:8px}
+  .joc{display:flex; align-items:center; gap:12px; width:100%; text-align:left; border:1.5px solid var(--linia); background:#fff; border-radius:14px; padding:11px 14px; cursor:pointer; transition:background .15s, border-color .15s, transform .15s}
+  .joc .ico{font-size:1.5rem; line-height:1; flex:none}
+  .joc b{display:block; font-size:.96rem; font-weight:600}
+  .joc small{display:block; font-size:.8rem; color:var(--suau); margin-top:2px; line-height:1.35}
+  .joc .marca{margin-left:auto; color:var(--accent); font-weight:700; visibility:hidden}
+  .joc.si .marca{visibility:visible}
+  button:focus-visible, a:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  input[type=text]{width:100%; border:1.5px solid var(--linia); border-radius:12px; padding:12px 14px; font-size:1rem; background:#fff; outline:none}
+  input[type=text]:focus{border-color:var(--accent)}
+  .altre{margin-top:10px}
+  .peu{position:fixed; left:0; right:0; bottom:0; background:rgba(245,246,251,.92); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-top:1px solid var(--linia); padding:12px 18px calc(env(safe-area-inset-bottom) + 12px)}
+  .peu div{max-width:520px; margin:0 auto; display:flex; gap:10px}
+  .btn{flex:1; border:0; border-radius:14px; padding:14px; font-weight:600; font-size:1rem; cursor:pointer}
+  .btn.prim{background:var(--accent); color:#fff}
+  .btn.sec{background:#fff; border:1.5px solid var(--linia); flex:0 0 auto; padding:14px 18px}
+  .final{text-align:center; padding-top:20px}
+  .final .gran{font-size:3.4rem}
+  .final p{color:var(--suau); margin:10px 0 22px; line-height:1.5}
+  .wa{display:flex; align-items:center; justify-content:center; gap:8px; background:#25d366; color:#06331a; text-decoration:none; border-radius:14px; padding:15px; font-weight:700; margin-bottom:10px}
+  .copia{width:100%; background:#fff; border:1.5px solid var(--linia); border-radius:14px; padding:14px; font-weight:600; cursor:pointer}
+  .torna{background:none; border:0; color:var(--suau); text-decoration:underline; padding:14px; margin-top:6px; cursor:pointer}
+  .credits{font-size:.72rem; color:var(--suau); text-align:center; margin-top:26px}
+  @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="cap"><div class="logo">UX</div><div>Pràctica DIW · Investigació d'usuaris<br>2n DAW · IES Sant Vicent Ferrer</div></div>
+  <div class="barra"><i id="barra"></i></div>
+  <section id="pantalla"></section>
+  <p class="credits">Les respostes només les vorà Francesc. No es guarden en cap servidor.</p>
+</main>
+<div class="peu" id="peu"><div>
+  <button class="btn sec" id="enrere" aria-label="Arrere">←</button>
+  <button class="btn prim" id="avant">Començar</button>
+</div></div>
+
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const ALTRE = "Un altre";
+  const MAX_JOCS = 5;
+
+  /* Tipus de jocs. Cada un porta la seua pregunta de detall (q, ops),
+     que només ix si l'ha triat. */
+  const JOCS = [
+    { id:"paraules", ico:"🔤", nom:"Paraules", ex:"Sopa de lletres, encreuats, Wordle",
+      q:"Quins jocs de paraules?", ops:["Sopa de lletres","Encreuats","Endevinar la paraula (Wordle)","Formar paraules amb lletres","El penjat"] },
+    { id:"unir3", ico:"🍬", nom:"Unir-ne tres", ex:"Candy Crush, Royal Match",
+      q:"Què t'agrada més d'unir-ne tres?", ops:["Passar nivells","Fer explosions i combos","Jugar sense límit de moviments","Decorar o arreglar coses amb els premis"] },
+    { id:"bombolles", ico:"🫧", nom:"Bombolles", ex:"Apuntar i explotar bombolles de colors",
+      q:"Com t'agraden les bombolles?", ops:["Amb nivells","Sense fi, a fer punts","Tranquil·les, sense que baixen"] },
+    { id:"puzles", ico:"🧩", nom:"Trencaclosques", ex:"Muntar una foto o un dibuix per peces",
+      q:"De quantes peces, més o menys?", ops:["Poques (9-16)","Unes 25-36","Moltes (50 o més)"] },
+    { id:"parelles", ico:"🃏", nom:"Parelles i memòria", ex:"Girar cartes i trobar les iguals, mahjong",
+      q:"Quins jocs de parelles?", ops:["Girar cartes i recordar","Mahjong","Repetir una seqüència de colors"] },
+    { id:"nombres", ico:"🔢", nom:"Nombres i lògica", ex:"Sudoku, 2048, buscamines",
+      q:"Quins jocs de nombres o lògica?", ops:["Sudoku","2048","Buscamines","Sumes i càlcul ràpid"] },
+    { id:"blocs", ico:"🧱", nom:"Encaixar blocs", ex:"Tetris, Block Blast",
+      q:"Com prefereixes encaixar blocs?", ops:["Que caiguen (Tetris)","Col·locar-los jo amb calma (Block Blast)"] },
+    { id:"ordenar", ico:"🧪", nom:"Ordenar i fusionar", ex:"Tubs de colors, ajuntar dos objectes iguals",
+      q:"Què t'agrada més ordenar?", ops:["Colors dins de tubs","Coses en prestatges","Ajuntar dos iguals per a fer-ne un de nou"] },
+    { id:"cartes", ico:"♠️", nom:"Cartes", ex:"Solitari, brisca, xinxó, UNO",
+      q:"Quins jocs de cartes?", ops:["Solitari","Brisca","Xinxó","Cinquet","UNO"] },
+    { id:"taula", ico:"🎲", nom:"Jocs de taula", ex:"Parxís, oca, dòmino, bingo",
+      q:"Quins jocs de taula?", ops:["Parxís","Oca","Dòmino","Bingo","Dames","Tres en ratlla"] },
+    { id:"preguntes", ico:"❓", nom:"Preguntes", ex:"Trivial, Preguntados, endevinar cançons",
+      q:"Preguntes sobre què?", ops:["Cultura general","Música","Sèries i tele","Menjar i cuina","Llocs i viatges","Refranys"] },
+    { id:"amagats", ico:"🔍", nom:"Buscar coses", ex:"Objectes amagats, trobar les diferències",
+      q:"Què prefereixes buscar?", ops:["Objectes amagats","Les diferències entre dos dibuixos","Un personatge entre molta gent"] },
+    { id:"cuidar", ico:"🐾", nom:"Cuidar i decorar", ex:"Animals, granges, jardins, cases",
+      q:"Què t'agradaria cuidar o decorar?", ops:["Animals","Un hort o una granja","Un jardí de flors","Una casa"] },
+    { id:"cuina", ico:"🍳", nom:"Cuina", ex:"Preparar plats, atendre un restaurant",
+      q:"Com t'agraden els jocs de cuina?", ops:["Seguir una recepta amb calma","Atendre clients","Fer dolços i pastissos"] },
+    { id:"pintar", ico:"🎨", nom:"Pintar", ex:"Pintar per números, mandales",
+      q:"Què t'agradaria pintar?", ops:["Per números","Mandales","Flors i paisatges","Animals"] },
+    { id:"habilitat", ico:"🏃", nom:"Habilitat", ex:"Córrer, botar, esquivar, agafar coses que cauen",
+      q:"Quin tipus d'habilitat?", ops:["Córrer i botar obstacles","Agafar coses que cauen","Apuntar i llançar","Apilar sense que caiga"] },
+  ];
+
+  const triats = () => JOCS.filter(j => (R.tipus || []).includes(j.nom));
+
+  /* Les seccions es calculen cada vegada, perquè la segona depén del que tria */
+  function seccions(){
+    const t = triats();
+    const s = [
+      { titol:"Els teus jocs", sub:"Encara que jugues poc, tria el que et cride l'atenció.", preguntes:[
+        { id:"jugues", tipus:"single", q:"Jugues a jocs en el mòbil?",
+          ops:["Cada dia","De tant en tant","Abans sí, ara no","Quasi mai"] },
+        { id:"ara", tipus:"text", q:"A quins jocs jugues ara, o has jugat i t'han agradat?", nota:"Els noms que recordes, separats per comes", ph:"Candy Crush, solitari..." },
+        { id:"tipus", tipus:"jocs", q:"Quins tipus de jocs t'agraden?", nota:`Tria'n fins a ${MAX_JOCS}`, max:MAX_JOCS },
+        { id:"altreTipus", tipus:"text", q:"T'agrada algun altre joc que no està en la llista?", ph:"Escriu-lo ací" },
+      ]},
+    ];
+    if (t.length) s.push({ titol:"Un poc més de detall", sub:"Només sobre els que has triat.", preguntes:[
+      ...(t.length > 1 ? [{ id:"favorit", tipus:"single", q:"Si només en pogueres tindre un, quin seria?", ops:t.map(j => j.nom) }] : []),
+      ...t.map(j => ({ id:"d_" + j.id, tipus:"multi", altre:true, q:`${j.ico} ${j.q}`, nota:"Pots triar-ne més d'un", ops:[...j.ops, ALTRE] })),
+    ]});
+    s.push({ titol:"Com t'agrada jugar", sub:"Per a encertar la dificultat i el ritme.", preguntes:[
+      { id:"quan", tipus:"multi", q:"Quan t'agrada jugar?", nota:"Pots triar-ne més d'una",
+        ops:["Al matí","En un descans","A la vesprada, al sofà","A la nit, abans de dormir"] },
+      { id:"durada", tipus:"single", q:"Quant ha de durar una partida?",
+        ops:["1 o 2 minuts","Uns 5 minuts","10 minuts o més","Sense final, fins que em canse"] },
+      { id:"dificultat", tipus:"single", q:"Com de difícil?",
+        ops:["Fàcil, per a relaxar-me","Que comence fàcil i es complique","Que em faça pensar de veritat"] },
+      { id:"temps", tipus:"single", q:"T'agrada jugar contra el rellotge?", ops:["No, amb calma","Un poc sí","Sí, m'emociona"] },
+      { id:"fallar", tipus:"single", q:"Si t'equivoques, què prefereixes?",
+        ops:["Continuar sense perdre res","Tindre una pista","Tornar a començar, i ja està"] },
+      { id:"premi", tipus:"multi", q:"Què et fa il·lusió aconseguir?", nota:"Pots triar-ne més d'una",
+        ops:["Superar el meu rècord","Passar nivells","Col·leccionar coses","Decorar alguna cosa","Un missatge bonic","Res, només passar l'estona"] },
+      { id:"diari", tipus:"single", q:"T'agradaria un repte nou cada dia?", ops:["Sí","No, jugar quan vulga","M'és igual"] },
+      { id:"companyia", tipus:"single", q:"Sola o amb algú?", ops:["Sola","Comparar punts amb algú","Fer torns amb algú"] },
+      { id:"so", tipus:"single", q:"Amb so?", ops:["Sí, amb so","Només sons fluixets","En silenci"] },
+      { id:"molesta", tipus:"multi", q:"Què et fa deixar un joc?", nota:"Pots triar-ne més d'una",
+        ops:["Els anuncis","Que siga massa difícil","Que siga massa fàcil","Les vides que s'acaben","Les presses","Les instruccions llargues","La lletra o les peces menudes"] },
+      { id:"infancia", tipus:"text", q:"A quin joc de tota la vida t'agradaria tornar a jugar?", nota:"De taula, de cartes, del carrer...", ph:"Escriu-lo ací" },
+      { id:"extra", tipus:"text", q:"Vols afegir alguna cosa més?", ph:"El que vulgues" },
+    ]});
+    return s;
+  }
+
+  /* ---------- estat (es guarda per si tanca la pàgina) ---------- */
+  const CLAU = "enquesta-jocs";
+  let R = {}, pas = 0;
+  try { const g = JSON.parse(localStorage.getItem(CLAU) || "null"); if (g){ R = g.R || {}; pas = g.pas || 0; } } catch(e){}
+  const guarda = () => { try { localStorage.setItem(CLAU, JSON.stringify({R, pas})); } catch(e){} };
+  const ultim = () => seccions().length + 1; // intro + seccions + final
+  pas = Math.min(pas, ultim());
+
+  function alterna(p, o){
+    let a = R[p.id] || [];
+    if (a.includes(o)) a = a.filter(x => x !== o);
+    else if (!p.max || a.length < p.max) a = [...a, o];
+    R[p.id] = a;
+    // si desmarca un joc que era el favorit, el favorit ja no val
+    if (p.id === "tipus" && !a.includes(R.favorit)) delete R.favorit;
+  }
+
+  function preguntaEl(p){
+    const box = document.createElement("div"); box.className = "preg"; box.dataset.id = p.id;
+    const h = document.createElement("h3"); h.textContent = p.q; box.appendChild(h);
+    if (p.nota){
+      const n = document.createElement("p"); n.className = "nota"; n.textContent = p.nota;
+      if (p.max && (R[p.id] || []).length) n.textContent += ` · ${R[p.id].length} de ${p.max}`;
+      box.appendChild(n);
+    }
+    const repinta = i => {
+      const nou = preguntaEl(p); box.replaceWith(nou);
+      nou.querySelectorAll("button")[i].focus({preventScroll:true});
+    };
+
+    if (p.tipus === "single" || p.tipus === "multi"){
+      const ops = document.createElement("div"); ops.className = "ops";
+      p.ops.forEach((o, i) => {
+        const sel = p.tipus === "multi" ? (R[p.id] || []).includes(o) : R[p.id] === o;
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "op" + (sel ? " si" : ""); b.textContent = o; b.setAttribute("aria-pressed", sel);
+        b.onclick = () => {
+          if (p.tipus === "multi") alterna(p, o); else R[p.id] = sel ? undefined : o;
+          guarda(); repinta(i);
+        };
+        ops.appendChild(b);
+      });
+      box.appendChild(ops);
+      if (p.altre && (R[p.id] || []).includes(ALTRE)) box.appendChild(casella(p.id + "_altre", "Quin?", "altre", p.q));
+    }
+    else if (p.tipus === "jocs"){
+      const l = document.createElement("div"); l.className = "jocs";
+      JOCS.forEach((j, i) => {
+        const sel = (R[p.id] || []).includes(j.nom);
+        const b = document.createElement("button"); b.type = "button"; b.className = "joc" + (sel ? " si" : ""); b.setAttribute("aria-pressed", sel);
+        b.innerHTML = `<span class="ico" aria-hidden="true">${j.ico}</span><span><b>${j.nom}</b><small>${j.ex}</small></span><span class="marca" aria-hidden="true">✓</span>`;
+        b.onclick = () => { alterna(p, j.nom); guarda(); repinta(i); };
+        l.appendChild(b);
+      });
+      box.appendChild(l);
+    }
+    else box.appendChild(casella(p.id, p.ph || "", "", p.q));
+    return box;
+  }
+
+  function casella(clau, ph, classe, etiqueta){
+    const i = document.createElement("input");
+    i.type = "text"; i.className = classe; i.placeholder = ph; i.value = R[clau] || ""; i.setAttribute("aria-label", etiqueta);
+    i.oninput = () => { R[clau] = i.value; guarda(); };
+    return i;
+  }
+
+  /* ---------- text de les respostes ---------- */
+  function resum(){
+    let t = "🎮 Enquesta de jocs – respostes\n";
+    seccions().forEach(s => {
+      t += `\n*${s.titol}*\n`;
+      s.preguntes.forEach(p => {
+        let v = R[p.id];
+        if (Array.isArray(v)) v = v.map(x => x === ALTRE && (R[p.id + "_altre"] || "").trim() || x).join(" · ");
+        t += `• ${p.q.replace(/\?$/, "")}: ${v && String(v).trim() ? String(v).trim() : "—"}\n`;
+      });
+    });
+    return t;
+  }
+
+  /* ---------- pantalles ---------- */
+  function pinta(){
+    const S = seccions(), P = $("pantalla"); P.innerHTML = "";
+    $("barra").style.width = (pas / (S.length + 1) * 100) + "%";
+    $("enrere").hidden = pas === 0;
+    $("peu").hidden = pas === S.length + 1;
+
+    if (pas === 0){
+      P.innerHTML = `<h1>Enquesta d'usuaris: els jocs</h1>
+        <div class="intro">
+          <p>Hola! 👋 Esta és la segona part de l'enquesta. Ara vull saber quins jocs t'agraden en el mòbil.</p>
+          <p>Són uns <b>3 minuts</b>, quasi tot tocant botons. Si alguna pregunta no et ve de gust, la deixes en blanc.</p>
+          <p>Quan acabes, em passes les respostes per WhatsApp amb un botó. Gràcies!! 🙏</p>
+          <p class="signa">— Francesc</p>
+        </div>`;
+      $("avant").textContent = Object.keys(R).length ? "Continuar" : "Començar";
+    }
+    else if (pas <= S.length){
+      const s = S[pas - 1];
+      const h = document.createElement("h2"); h.textContent = s.titol;
+      const sub = document.createElement("p"); sub.className = "sub"; sub.textContent = s.sub;
+      P.append(h, sub);
+      s.preguntes.forEach(p => P.appendChild(preguntaEl(p)));
+      $("avant").textContent = pas === S.length ? "Acabar" : "Següent";
+    }
+    else {
+      const text = resum();
+      P.innerHTML = `<div class="final"><div class="gran">🎉</div><h1>Ja està! Moltes gràcies</h1>
+        <p>Ara envia-li les respostes a Francesc. En donar-li al botó s'obri WhatsApp: tria el seu xat i envia.</p>
+        <a class="wa" id="wa" target="_blank" rel="noopener">💬 Enviar per WhatsApp</a>
+        <button class="copia" id="copia">Copiar les respostes</button>
+        <button class="torna" id="torna">Canviar alguna resposta</button></div>`;
+      $("wa").href = "https://wa.me/?text=" + encodeURIComponent(text);
+      $("copia").onclick = async () => {
+        try { await navigator.clipboard.writeText(text); }
+        catch(e){ const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+        $("copia").textContent = "Copiat ✓ Ara apega-ho al xat de Francesc";
+      };
+      $("torna").onclick = () => ves(1);
+    }
+    window.scrollTo({top: 0});
+  }
+  function ves(n){ pas = Math.max(0, Math.min(n, ultim())); guarda(); pinta(); }
+  $("avant").onclick = () => ves(pas + 1);
+  $("enrere").onclick = () => ves(pas - 1);
+  pinta();
+})();
+</script>
+</body>
+</html>
