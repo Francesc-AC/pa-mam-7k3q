@@ -1,8 +1,8 @@
 // Primer intenta la xarxa (així els missatges nous arriben sempre)
 // i, si no hi ha connexió, tira de la còpia guardada.
-// Quan canvies index.html o missatges.js no cal tocar res: el canvi arriba sol.
-const CACHE = "per-a-tu-adaptada-v6.2";
-const BASE = ["./", "index.html", "missatges.js", "peluts3d.js", "lib/three-r188b.min.js", "manifest.json",
+// Quan canvies index.html, missatges.js o jocs-paraules.js no cal tocar res: el canvi arriba sol.
+const CACHE = "per-a-tu-adaptada-v7";
+const BASE = ["./", "index.html", "missatges.js", "jocs-paraules.js", "jocs.js", "jocs.css", "peluts3d.js", "lib/three-r188b.min.js", "manifest.json",
   "icones/apple-touch-icon.png", "icones/icona-192.png", "icones/icona-512.png"];
 
 self.addEventListener("install", e => {
