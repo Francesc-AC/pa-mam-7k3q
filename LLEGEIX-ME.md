@@ -68,3 +68,7 @@ Probar: `?dia=2026-12-25&hora=9`, `?dia=2026-12-25&hora=22`, `?dia=2027-07-21&ho
 - El progreso se guarda solo, también a mitad de nivel. Los sonidos son flojitos y se quitan con la campana 🔔.
 - Nala acompaña en los juegos. Nera solo aparece con consejos de recuerdo («Nera et recomana descansar...») y con su gorro de marinero como ficha.
 - Archivos nuevos: `jocs.js`, `jocs.css` y `jocs-paraules.js`. En este último se pueden cambiar las palabras de la sopa y las frases. `missatges.js` no ha cambiado.
+
+## Cambios de la v7.1 (botón «Més difícil»)
+- Cada juego tiene un botón «🔥 Més difícil». Mientras está activo, los niveles son más difíciles; al desactivarlo se vuelve al modo normal, con el tablero que había. El nivel es el mismo en los dos modos y cada juego recuerda su botón.
+- Tampoco se pierde en el modo difícil: Nala sigue ayudando.

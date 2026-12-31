@@ -16,8 +16,17 @@ window.Jocs = (function(){
   const T3 = (() => {
     const C = 7, F = 8, N = C * F;
     const NOMS = ["gates", "roses", "peixos", "pilotes de llana", "gorres de mariner", "xocolates"];
+    // les mantes van en blocs al mig, per files, i simètriques
+    const mantes = q => [...Array(N).keys()].sort((a, b) => { const d = i => Math.abs((i / C | 0) - 3.5) * 1.1 + Math.abs(i % C - 3); return d(a) - d(b) || a - b; }).slice(0, q);
+    // mode difícil: sempre les 6 fitxes, més coses per arreplegar, mantes des del principi i menys moviments
+    function nivellFort(n){
+      const quants = n < 4 ? 2 : 3, ks = mescla([0,1,2,3,4,5], atzarDe(n * 6133 + 71)).slice(0, quants);
+      const cada = quants === 2 ? 15 + n * 2 : Math.min(16 + Math.floor(n / 2), 26), manta = mantes(Math.min(8 + n, 30));
+      return { tipus:6, metes:ks.map(k => [k, cada]), manta, mov: Math.max(20, 26 - Math.floor(n / 4)) };
+    }
     // cada nivell és sempre el mateix (surt del seu número)
-    function nivell(n){
+    function nivell(n, fort){
+      if (fort) return nivellFort(n);
       const r = atzarDe(n * 7919 + 13), tipus = n < 7 ? 5 : 6;
       const quants = n < 3 ? 1 : n < 9 ? 2 : 3;
       const ks = mescla([...Array(tipus).keys()], r).slice(0, quants);
@@ -25,10 +34,7 @@ window.Jocs = (function(){
       const metes = ks.map(k => [k, cada]);
       const manta = [];
       if (n >= 5 && n % 2){
-        const q = Math.min(6 + (n - 5), 24);
-        // les mantes van en blocs al mig, per files, i simètriques
-        const ordre = [...Array(N).keys()].sort((a, b) => { const d = i => Math.abs((i / C | 0) - 3.5) * 1.1 + Math.abs(i % C - 3); return d(a) - d(b) || a - b; });
-        manta.push(...ordre.slice(0, q));
+        manta.push(...mantes(Math.min(6 + (n - 5), 24)));
       }
       const mov = Math.min(34, 18 + quants * 3 + (tipus === 6 ? 3 : 0) + (manta.length ? 4 : 0)) - Math.min(4, Math.floor(n / 12));
       return { tipus, metes, manta, mov };
@@ -122,7 +128,7 @@ window.Jocs = (function(){
     const FACILS = de(["1","11","1/1","111","1/1/1","11/11","10/11","01/11","11/10","11/01"]);
     const MITJANS = de(["1111","1/1/1/1","111/010","010/111","10/11/10","01/11/01","110/011","011/110","10/11/01","01/11/10","100/111","001/111","111/100","111/001","11/10/10","11/01/01","10/10/11","01/01/11"]);
     const GRANS = de(["111/111","11/11/11","111/111/111","11111","1/1/1/1/1","100/100/111","001/001/111","111/100/100","111/001/001"]);
-    const nivell = n => ({ linies: Math.min(3 + n, 14), plens: n < 4 ? 0 : Math.min((n - 3) * 2, 18) });
+    const nivell = (n, fort) => fort ? { linies: Math.min(7 + n, 20), plens: Math.min(10 + n * 2, 24) } : { linies: Math.min(3 + n, 14), plens: n < 4 ? 0 : Math.min((n - 3) * 2, 18) };
     const cap = (t, p, f, c) => f >= 0 && c >= 0 && f + p.length <= M && c + p[0].length <= M && p.every((l, y) => l.every((v, x) => !v || !t[(f+y)*M + c+x]));
     const llocs = (t, p) => { const o = []; for (let f = 0; f <= M - p.length; f++) for (let c = 0; c <= M - p[0].length; c++) if (cap(t, p, f, c)) o.push([f, c]); return o; };
     const posa = (t, p, f, c, col) => { const h = t.slice(); p.forEach((l, y) => l.forEach((v, x) => { if (v) h[(f+y)*M + c+x] = col; })); return h; };
@@ -141,16 +147,16 @@ window.Jocs = (function(){
         if (v > mv){ mv = v; m = { f, c, v, t:u, n:l.n }; } }
       return m;
     }
-    function tres(t, n){
-      const pGran = Math.min(.24, .03 * n), pMitja = Math.min(.5, .2 + .03 * n);
+    function tres(t, n, fort){
+      const pGran = fort ? Math.min(.45, .28 + .02 * n) : Math.min(.24, .03 * n), pMitja = fort ? .5 : Math.min(.5, .2 + .03 * n);
       const una = () => { const r = Math.random(); return tria(r < pGran ? GRANS : r < pGran + pMitja ? MITJANS : FACILS); };
       const ordres = [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
       // les tres han de cabre, almenys en un ordre: així mai toca una mà impossible
       for (let i = 0; i < 40; i++){ const p = i < 30 ? [una(), una(), una()] : [tria(FACILS), tria(FACILS), tria(FACILS)]; for (const o of ordres){ let h = t; if (o.every(k => { const m = millor(h, p[k]); if (m) h = m.t; return m; })) return p; } }
       return [FACILS[0], FACILS[0], FACILS[1]];
     }
-    function nou(n){
-      const t = Array(M*M).fill(0), q = nivell(n).plens;
+    function nou(n, fort){
+      const t = Array(M*M).fill(0), q = nivell(n, fort).plens;
       // els blocs de partida van en parelles arrimades als costats, no escampats
       let k = 0; while (k < q){ const f = Math.floor(Math.random()*M), c = tria([0, 1, M-3, M-2]); const i = f*M + c; if (!t[i] && !t[i+1] && t.slice(f*M, f*M+M).filter(Boolean).length < 4){ const col = 1 + Math.floor(Math.random()*6); t[i] = t[i+1] = col; k += 2; } }
       return t;
@@ -174,9 +180,9 @@ window.Jocs = (function(){
   const SL = (() => {
     const pla = p => p.toUpperCase().replace(/Ç/g, "\u0001").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\u0001/g, "Ç");
     const DIRS = [[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]];
-    const nivell = n => ({ mida: Math.min(9, 6 + Math.floor((n - 1) / 3)), paraules: Math.min(8, 4 + Math.floor((n - 1) / 2)), dirs: n < 4 ? 2 : n < 8 ? 3 : n < 13 ? 4 : 8 });
-    function nou(n, temes){
-      const { mida, paraules, dirs } = nivell(n), tema = temes[(n - 1) % temes.length];
+    const nivell = (n, fort) => fort ? { mida: n < 3 ? 8 : 9, paraules: Math.min(9, 6 + Math.floor((n - 1) / 2)), dirs: 8 } : ({ mida: Math.min(9, 6 + Math.floor((n - 1) / 3)), paraules: Math.min(8, 4 + Math.floor((n - 1) / 2)), dirs: n < 4 ? 2 : n < 8 ? 3 : n < 13 ? 4 : 8 });
+    function nou(n, temes, fort){
+      const { mida, paraules, dirs } = nivell(n, fort), tema = temes[(n - 1) % temes.length];
       for (let volta = 0; volta < 300; volta++){
         const triades = [];
         for (const p of mescla([...new Set(tema.paraules)])){ const q = pla(p), al = [...q].reverse().join(""); if (triades.length === paraules || q.length > mida || q.length < 2) continue;
@@ -190,7 +196,9 @@ window.Jocs = (function(){
           [...q].forEach((l, i) => g[(o[0]+y*i)*mida + o[1]+x*i] = l); llocs[p] = [o[0]*mida + o[1], (o[0]+y*(q.length-1))*mida + o[1]+x*(q.length-1)];
         }
         if (!be || !triades.length) continue;
-        for (let i = 0; i < g.length; i++) if (!g[i]) g[i] = tria([..."AAAEEEIOOULLRRSSTTNNMCDPBGVF"]);
+        // en el mode difícil, les lletres de farcit són les de les paraules: despisten més
+        const farcit = [...(fort ? triades.map(pla).join("") : "AAAEEEIOOULLRRSSTTNNMCDPBGVF")];
+        for (let i = 0; i < g.length; i++) if (!g[i]) g[i] = tria(farcit);
         return { mida, tema:tema.nom, paraules:triades, g, llocs, fetes:[] };
       }
       return null;
@@ -262,11 +270,27 @@ window.Jocs = (function(){
     try { const g = JSON.parse(o.llig("jocs") || "null"); if (g && typeof g === "object") J = Object.assign(J, g); } catch(e){}
     for (const k in JOCS){ if (!J[k] || typeof J[k] !== "object") J[k] = {}; if (!Number.isInteger(J[k].n) || J[k].n < 1) J[k] = { n:1, vist:J[k].vist }; }
   }
+  // La partida en marxa. El mode difícil (J[id].dif) té el seu tauler a part, en el mateix nivell:
+  // en desactivar-lo, el tauler normal continua tal com estava.
+  function partida(id){
+    const E = J[id]; if (!E.dif) return E;
+    if (!E.fort || typeof E.fort !== "object" || E.fort.n !== E.n) E.fort = { n:E.n };
+    return E.fort;
+  }
+  function canviaMode(){
+    const { id, prova, acabat } = viu; if (acabat || prova.ocupat && prova.ocupat() || arrel.querySelector(".j-velo")) return;
+    J[id].dif = !J[id].dif; desa(); sona(J[id].dif ? [1, 4] : [4, 1]); obri(id);
+    diu(J[id].dif ? "Mode difícil activat 🔥 Torna a tocar-lo per a llevar-lo" : "Tornem al mode normal 💛", true);
+    arrel.querySelector(".j-dif").focus({ preventScroll:true });
+  }
   function diu(text, content){
     if (!viu) return; viu.diu.textContent = o.nom(text);
     if (content){ viu.cara.classList.remove("content"); void viu.cara.offsetWidth; viu.cara.classList.add("content"); }
   }
-  function botons(llista){ viu.baix.replaceChildren(...llista.map(([t, fn]) => { const b = el("button"); b.textContent = t; b.onclick = fn; return b; })); }
+  function botons(llista){
+    const d = el("button", "j-dif"); d.textContent = "🔥 Més difícil"; d.setAttribute("aria-pressed", !!J[viu.id].dif); d.onclick = canviaMode;
+    viu.baix.replaceChildren(...llista.map(([t, fn]) => { const b = el("button"); b.textContent = t; b.onclick = fn; return b; }), d);
+  }
   function panell(titol, text, boto, fn, segon, fn2){
     const v = el("div", "j-velo"), p = el("div", "j-panell", `<svg viewBox="-33 -114 66 60" aria-hidden="true"><use href="#jCap" x="-33" y="-114" width="66" height="60"/></svg><h3></h3><p></p>`);
     p.setAttribute("role", "alertdialog"); p.setAttribute("aria-label", titol);
@@ -277,7 +301,7 @@ window.Jocs = (function(){
   }
   // nivell superat: es guarda ja el següent, així pot tancar l'app sense perdre res
   function guanyat(id){
-    const n = J[id].n; J[id] = { n:n + 1, vist:1 }; J.passats++; desa(); sona([0, 2, 3, 5], .13); viu.acabat = true;
+    const n = J[id].n; J[id] = { n:n + 1, vist:1, dif:!!J[id].dif }; J.passats++; desa(); sona([0, 2, 3, 5], .13); viu.acabat = true;
     const descans = J.passats % 4 === 0;
     panell(`Nivell ${n} superat! 🌹`, tria(descans ? FRASES_DESCANS : FRASES_NIVELL), "Següent nivell", () => obri(id), "Ja està per ara", tanca);
   }
@@ -288,7 +312,7 @@ window.Jocs = (function(){
       o.enObrir(); document.body.appendChild(arrel);
     }
     if (viu && viu.neteja) viu.neteja();
-    arrel.innerHTML = `<div class="j-cap"><button type="button" class="j-rodo">‹ Tornar</button><h2 tabindex="-1">${joc.nom}<small>Nivell ${J[id].n}</small></h2><button type="button" class="j-rodo" aria-label="Sons"></button></div>
+    arrel.innerHTML = `<div class="j-cap"><button type="button" class="j-rodo">‹ Tornar</button><h2 tabindex="-1">${joc.nom}<small>Nivell ${J[id].n}${J[id].dif ? " · 🔥" : ""}</small></h2><button type="button" class="j-rodo" aria-label="Sons"></button></div>
       <div class="j-dalt"><svg class="j-cara" aria-hidden="true"><use href="#jCap"/></svg><p class="j-diu" role="status"></p></div>`;
     const [tornar, bSo] = arrel.querySelectorAll(".j-rodo");
     viu = { id, sub:arrel.querySelector("h2 small"), diu:arrel.querySelector(".j-diu"), cara:arrel.querySelector(".j-cara"), metes:el("div", "j-metes"), baix:el("div", "j-baix") };
@@ -306,12 +330,12 @@ window.Jocs = (function(){
     viu = null; arrel.remove(); arrel = null; pintaMenu(); o.enTancar(); if (focusAbans && focusAbans.isConnected) focusAbans.focus({ preventScroll:true });
   }
   function pintaMenu(){
-    o.menu.replaceChildren(...Object.keys(JOCS).map(id => { const b = el("button", "", `${usa(JOCS[id].ico)}<span>${JOCS[id].nom}</span><small>Nivell ${J[id].n}</small>`); b.onclick = () => obri(id); return b; }));
+    o.menu.replaceChildren(...Object.keys(JOCS).map(id => { const b = el("button", "", `${usa(JOCS[id].ico)}<span>${JOCS[id].nom}</span><small>Nivell ${J[id].n}${J[id].dif ? " 🔥" : ""}</small>`); b.onclick = () => obri(id); return b; }));
   }
 
   /* ================= UNIR-NE TRES: pantalla ================= */
   function obriTres(jo){
-    const E = J.tres, def = T3.nivell(E.n), { C, F, N } = T3;
+    const E = partida("tres"), fort = !!J.tres.dif, def = T3.nivell(E.n, fort), { C, F, N } = T3;
     const bo = E.g && Array.isArray(E.g) && E.g.length === N && E.g.every(p => p && Number.isInteger(p.k) && p.k < def.tipus) && Array.isArray(E.metes) && Array.isArray(E.manta) && E.mov >= 0;
     const comenca = () => { E.g = T3.nou(def.tipus); E.metes = def.metes.map(m => m.slice()); E.manta = def.manta.slice(); E.mov = def.mov; };
     if (!bo){ comenca(); desa(); }
@@ -328,7 +352,7 @@ window.Jocs = (function(){
       caselles.forEach((c, i) => c.classList.toggle("manta", E.manta.includes(i)));
       jo.metes.innerHTML = E.metes.map(([k, q]) => `<span class="j-meta${q <= 0 ? " fet" : ""}" aria-label="${T3.NOMS[k]}: ${q > 0 ? "en falten " + q : "fet"}">${usa("j" + k)}${q > 0 ? q : "✓"}</span>`).join("") +
         (def.manta.length ? `<span class="j-meta${E.manta.length ? "" : " fet"}" aria-label="mantes per plegar">${usa("jm")}${E.manta.length || "✓"}</span>` : "");
-      jo.sub.textContent = `Nivell ${E.n} · ${E.mov} ${E.mov === 1 ? "moviment" : "moviments"}`;
+      jo.sub.textContent = `Nivell ${E.n}${fort ? " 🔥" : ""} · ${E.mov} ${E.mov === 1 ? "moviment" : "moviments"}`;
     }
     const llevaPista = () => { clearTimeout(tPista); tauler.querySelectorAll(".pista").forEach(e => e.classList.remove("pista")); };
     function mostraPista(){ llevaPista(); if (!meu() || ocupat) return; const p = T3.pista(g, E.metes, E.manta); if (p) [p.a, p.b].forEach(i => dom.get(g[i]).classList.add("pista")); }
@@ -374,16 +398,16 @@ window.Jocs = (function(){
     tauler.addEventListener("pointermove", e => { if (!t0 || ocupat) return; const dx = e.clientX - t0.x, dy = e.clientY - t0.y, m = tauler.clientWidth / C * .38; if (Math.max(Math.abs(dx), Math.abs(dy)) < m) return; const i = t0.i, c = i % C, f = i / C | 0; t0 = null; const c2 = c + (Math.abs(dx) > Math.abs(dy) ? Math.sign(dx) : 0), f2 = f + (Math.abs(dx) > Math.abs(dy) ? 0 : Math.sign(dy)); if (c2 < 0 || f2 < 0 || c2 >= C || f2 >= F) return marca(-1); canvi(i, f2*C + c2); });
     tauler.addEventListener("pointerup", () => { if (t0 && t0.igual) marca(-1); t0 = null; });
     tauler.addEventListener("pointercancel", () => { t0 = null; });
-    botons([["💡 Una pista", () => { if (!ocupat) mostraPista(); }], ["↻ Tauler nou", refes]]);
+    botons([["💡 Pista", () => { if (!ocupat) mostraPista(); }], ["↻ De nou", refes]]);
     tot(); pinta(); programa(); if (E.mov <= 0) senseMoviments();
     jo.prova = { canvi, pista:() => T3.pista(g, E.metes, E.manta), ocupat:() => ocupat, g:() => g, posa:x => { g = x; E.g = g; tot(); pinta(); }, dom, E };
   }
 
   /* ================= ENCAIXAR BLOCS: pantalla ================= */
   function obriBlocs(jo){
-    const E = J.blocs, def = BL.nivell(E.n), M = BL.M, meu = () => viu === jo;
-    const peces = () => { E.peces = BL.tres(E.t, E.n).map(p => ({ p, c:1 + Math.floor(Math.random()*6) })); };
-    const comenca = () => { E.t = BL.nou(E.n); E.falten = def.linies; peces(); };
+    const E = partida("blocs"), fort = !!J.blocs.dif, def = BL.nivell(E.n, fort), M = BL.M, meu = () => viu === jo;
+    const peces = () => { E.peces = BL.tres(E.t, E.n, fort).map(p => ({ p, c:1 + Math.floor(Math.random()*6) })); };
+    const comenca = () => { E.t = BL.nou(E.n, fort); E.falten = def.linies; peces(); };
     const bo = Array.isArray(E.t) && E.t.length === M*M && Array.isArray(E.peces) && E.peces.length === 3 && E.peces.some(Boolean) && E.peces.every(q => !q || (Array.isArray(q.p) && Array.isArray(q.p[0]) && COLORS[q.c])) && E.falten > 0;
     if (!bo){ comenca(); desa(); }
     let ocupat = false, vol = null;
@@ -442,15 +466,15 @@ window.Jocs = (function(){
       [...safata.children].forEach((l, i) => l.classList.toggle("pista", i === qi));
       E.peces[qi].p.forEach((l, y) => l.forEach((v, x) => { if (v) cel[(m.f+y)*M + m.c+x].classList.add("b-pista"); })); diu("{gat} la posaria ací 🐾");
     }
-    botons([["💡 Una pista", ajuda], ["↻ Tauler nou", () => { if (ocupat || vol) return; comenca(); desa(); pinta(); pintaSafata(); diu("Tauler nou, sense presses 💛"); }]]);
+    botons([["💡 Pista", ajuda], ["↻ De nou", () => { if (ocupat || vol) return; comenca(); desa(); pinta(); pintaSafata(); diu("Tauler nou, sense presses 💛"); }]]);
     pinta(); pintaSafata(); comprova();
     jo.prova = { E, colloca, ocupat:() => ocupat, posa:t => { E.t = t; pinta(); pintaSafata(); return comprova(); } };
   }
 
   /* ================= SOPA DE LLETRES: pantalla ================= */
   function obriSopa(jo){
-    const E = J.paraules, meu = () => viu === jo, TINTES = ["#f3bcc8", "#f7dc98", "#b9dcc0", "#b8d8ee", "#d9cbee", "#e0d3c2", "#f8c9a6", "#cfe0a4"];
-    const s0 = E.s; if (!s0 || !Array.isArray(s0.g) || s0.g.length !== s0.mida ** 2 || !Array.isArray(s0.paraules) || !Array.isArray(s0.fetes) || !s0.llocs){ E.s = SL.nou(E.n, TEMES_PARAULES); desa(); }
+    const E = partida("paraules"), meu = () => viu === jo, TINTES = ["#f3bcc8", "#f7dc98", "#b9dcc0", "#b8d8ee", "#d9cbee", "#e0d3c2", "#f8c9a6", "#cfe0a4"];
+    const s0 = E.s; if (!s0 || !Array.isArray(s0.g) || s0.g.length !== s0.mida ** 2 || !Array.isArray(s0.paraules) || !Array.isArray(s0.fetes) || !s0.llocs){ E.s = SL.nou(E.n, TEMES_PARAULES, !!J.paraules.dif); desa(); }
     const S = E.s, m = S.mida, tauler = el("div", "s-tauler"), lletres = el("div", "s-lletres"), llista = el("div", "s-llista");
     let ini = -1, fi = -1, arros = false, tPista = 0;
     tauler.style.setProperty("--n", m); lletres.style.gridTemplateColumns = `repeat(${m},1fr)`; lletres.style.gridTemplateRows = `repeat(${m},1fr)`;
@@ -488,8 +512,8 @@ window.Jocs = (function(){
     tauler.addEventListener("pointermove", e => { if (!arros) return; const n = ajusta(...on(e)); if (n !== fi){ fi = n; pinta(); } });
     tauler.addEventListener("pointerup", () => { if (!arros) return; arros = false; if (fi !== ini){ prova(ini, fi); ini = fi = -1; } pinta(); });
     tauler.addEventListener("pointercancel", () => { arros = false; ini = fi = -1; pinta(); });
-    botons([["💡 Una pista", () => { if (jo.acabat) return; llevaPista(); const p = S.paraules.find(x => !S.fetes.some(f => f[0] === x)), l = SL.linia(S.llocs[p][0], S.llocs[p][1], m); l.slice(0, 2).forEach(i => lletres.children[i].classList.add("pista")); diu(`{gat} ha vist com comença «${p}» 🐾`); tPista = setTimeout(llevaPista, 7000); }],
-      ["↻ Una altra sopa", () => { if (jo.acabat) return; delete E.s; obri("paraules"); }]]);
+    botons([["💡 Pista", () => { if (jo.acabat) return; llevaPista(); const p = S.paraules.find(x => !S.fetes.some(f => f[0] === x)), l = SL.linia(S.llocs[p][0], S.llocs[p][1], m); l.slice(0, 2).forEach(i => lletres.children[i].classList.add("pista")); diu(`{gat} ha vist com comença «${p}» 🐾`); tPista = setTimeout(llevaPista, 7000); }],
+      ["↻ Una altra", () => { if (jo.acabat) return; delete E.s; obri("paraules"); }]]);
     pinta(); pintaLlista(); jo.prova = { S, prova };
   }
 
