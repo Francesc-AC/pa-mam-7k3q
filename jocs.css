@@ -26,7 +26,9 @@
 .j-meta.fet{background:var(--rosa-clar); border-color:var(--rosa)}
 .j-baix{display:flex; justify-content:center; gap:8px; margin-top:auto; padding-top:4px}
 .j-baix button{border:1px solid var(--linia); background:var(--paper); border-radius:999px; padding:11px 18px; min-height:44px; font-weight:700; font-size:.92rem; cursor:pointer}
-.j-baix button:disabled{opacity:.45}
+.j-baix button{white-space:nowrap}
+.j-baix .j-dif[aria-pressed="true"]{background:var(--rosa-fosc); border-color:var(--rosa-fosc); color:#fff}
+@media (max-width:380px){.j-baix{gap:6px} .j-baix button{padding:11px 10px; font-size:.82rem}}
 .j-velo{position:fixed; inset:0; background:rgba(22,22,22,.45); display:grid; place-items:center; padding:20px; z-index:3}
 .j-panell{background:var(--paper); border-radius:24px; padding:22px; width:min(100%,360px); text-align:center; animation:fade .4s ease both}
 .j-panell svg{width:110px; height:100px}
